@@ -1,124 +1,96 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Battery Dost</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Battery Dost - Daily Revenue Report</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101713;color:white;font-family:Arial,sans-serif;padding:20px}
-header{padding:18px 0}
-h1{color:#35d878;margin:0;font-size:27px}
-.sub{color:#9aada1;font-size:12px}
-.card{background:#1b2720;padding:18px;border-radius:15px;margin:15px 0}
-label{display:block;color:#b5c5ba;font-size:13px;margin:13px 0 7px}
-input,select{width:100%;padding:13px;border:1px solid #35473b;background:#101a14;color:white;border-radius:9px;font-size:16px}
+body{margin:0;background:#101713;color:white;font-family:Arial,sans-serif;padding:16px}
+header{text-align:center;padding:18px 0}
+h1{color:#35d878;font-size:25px;margin:0}
+.sub{color:#aabbb0;font-size:13px;margin-top:8px}
+.card{background:#1b2720;padding:18px;border-radius:14px;margin:14px 0}
+label{display:block;color:#c4d2c9;margin:14px 0 7px;font-size:14px}
+input,select{width:100%;padding:13px;border:1px solid #405347;border-radius:8px;background:#101713;color:white;font-size:16px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.rate{background:#24372a;padding:12px;border-radius:10px}
-.rate b{color:#42df83;font-size:19px}
-.result{background:#123d27;border:1px solid #237c48}
-.total{font-size:32px;color:#45e58a;font-weight:bold}
-button{width:100%;padding:15px;background:#24b967;color:#062412;border:0;border-radius:10px;font-weight:bold;font-size:16px;margin-top:15px}
-.small{font-size:12px;color:#9aada1}
+h3{color:#35d878;margin:0 0 10px}
+.result{font-size:18px;margin:12px 0;display:flex;justify-content:space-between}
+.total{font-size:23px;color:#35d878;font-weight:bold}
+button{width:100%;padding:15px;background:#35d878;color:#102016;border:0;border-radius:9px;font-size:16px;font-weight:bold;margin-top:15px}
+.note{color:#aabbb0;font-size:12px;text-align:center}
 </style>
 </head>
 <body>
 <header>
 <h1>BATTERY DOST</h1>
-<div class="sub">STATION DAILY CLOSING SYSTEM</div>
+<div class="sub">DAILY REVENUE REPORT</div>
 </header>
 
 <div class="card">
 <h3>Station Details</h3>
 <label>City</label>
-<select id="city" onchange="loadStations()">
+<select id="city">
 <option value="">Select City</option>
 <option>Chandigarh</option>
 <option>Gurugram</option>
 </select>
 
 <label>Station</label>
-<select id="station">
-<option value="">Select Station</option>
-</select>
+<input id="station" placeholder="Enter Station Name">
 
 <label>Report Date</label>
 <input type="date" id="date">
 </div>
 
 <div class="card">
-<h3>Daily Swap Entries</h3>
+<h3>Swap Details</h3>
 <div class="grid">
-<div class="rate">
-<label>Swap Rate 1</label><b>₹170</b>
-<input type="number" min="0" id="c170" placeholder="Count" oninput="calculate()">
+<div>
+<label>₹170 Swaps</label>
+<input type="number" id="s170" min="0" value="0">
 </div>
-<div class="rate">
-<label>Swap Rate 2</label><b>₹90</b>
-<input type="number" min="0" id="c90" placeholder="Count" oninput="calculate()">
+<div>
+<label>₹90 Swaps</label>
+<input type="number" id="s90" min="0" value="0">
 </div>
-<div class="rate">
-<label>Swap Rate 3</label><b>₹210</b>
-<input type="number" min="0" id="c210" placeholder="Count" oninput="calculate()">
+<div>
+<label>₹210 Swaps</label>
+<input type="number" id="s210" min="0" value="0">
 </div>
-<div class="rate">
-<label>Swap Rate 4</label><b>₹110</b>
-<input type="number" min="0" id="c110" placeholder="Count" oninput="calculate()">
+<div>
+<label>₹110 Swaps</label>
+<input type="number" id="s110" min="0" value="0">
 </div>
 </div>
-
-<label>Total Penalty (₹)</label>
-<input type="number" min="0" id="penalty" value="0" oninput="calculate()">
-</div>
-
-<div class="card result">
-<div class="small">TOTAL SWAPS</div>
-<h2 id="swaps">0</h2>
-<div class="small">TOTAL COLLECTION</div>
-<div class="total" id="total">₹0</div>
+<label>Penalty Amount (₹)</label>
+<input type="number" id="penalty" min="0" value="0">
 </div>
 
-<div class="small">
-First version preview only. Reports are not yet connected to a shared database.
+<div class="card">
+<h3>Revenue Summary</h3>
+<div class="result"><span>Total Swaps</span><b id="swaps">0</b></div>
+<div class="result"><span>Swap Collection</span><b id="collection">₹0</b></div>
+<div class="result"><span>Penalty</span><b id="penaltyShow">₹0</b></div>
+<hr>
+<div class="result total"><span>Total Revenue</span><span id="total">₹0</span></div>
 </div>
+
+<p class="note">Interface Preview — Database connection is not active yet.</p>
 
 <script>
-const stations={
-"Chandigarh":[
-"Daria","FLEET-CHD","Hallo Majra","Malloya",
-"Mauli Jagran","Pipliwala Manimajra","Raipur Khurd SS",
-"Sector 17A","Sector 20","Sector 26","Sector 35","Sector 42"
-],
-"Gurugram":[
-"Mianwali Colony","Rajendra Park","Sector 57","Surya Vihar",
-"Wazirabad","DLF Phase 3","DLF Phase I","Dundahera",
-"Jharsa Sector 39","Kanhai, Sector 44","Laxman Vihar"
-]};
-function loadStations(){
-let city=document.getElementById("city").value;
-let box=document.getElementById("station");
-box.innerHTML='<option value="">Select Station</option>';
-(stations[city]||[]).forEach(s=>{
-let o=document.createElement("option");
-o.textContent=s;
-o.value=s;
-box.appendChild(o);
-});
-}
+const ids=["s170","s90","s210","s110","penalty"];
 function calculate(){
-let a=Number(document.getElementById("c170").value)||0;
-let b=Number(document.getElementById("c90").value)||0;
-let c=Number(document.getElementById("c210").value)||0;
-let d=Number(document.getElementById("c110").value)||0;
-let p=Number(document.getElementById("penalty").value)||0;
-let count=a+b+c+d;
-let total=a*170+b*90+c*210+d*110+p;
-document.getElementById("swaps").textContent=count;
-document.getElementById("total").textContent="₹"+total.toLocaleString("en-IN");
+const v=ids.map(id=>Math.max(0,Number(document.getElementById(id).value)||0));
+const swaps=v[0]+v[1]+v[2]+v[3];
+const collection=v[0]*170+v[1]*90+v[2]*210+v[3]*110;
+document.getElementById("swaps").textContent=swaps;
+document.getElementById("collection").textContent="₹"+collection;
+document.getElementById("penaltyShow").textContent="₹"+v[4];
+document.getElementById("total").textContent="₹"+(collection+v[4]);
 }
-document.getElementById("date").value=
-new Date().toLocaleDateString("en-CA");
+ids.forEach(id=>document.getElementById(id).addEventListener("input",calculate));
+document.getElementById("date").value=new Date().toISOString().slice(0,10);
 </script>
 </body>
 </html>
