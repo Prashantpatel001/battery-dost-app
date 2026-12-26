@@ -1,9 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Battery Dost - Daily Revenue Report</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:16px;background:#101713;color:white;font-family:Arial}
@@ -23,6 +25,7 @@ button{width:100%;padding:14px;background:#35d878;color:#102016;border:0;border-
 .success{color:#35d878}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -57,11 +60,24 @@ button{width:100%;padding:14px;background:#35d878;color:#102016;border:0;border-
 <select id="city">
 <option value="">Select City</option>
 <option>Chandigarh</option>
-<option>Gurugram</option>
 </select>
 
-<label>Station Name</label>
-<input id="station" placeholder="Enter Station Name">
+<label>Station</label>
+<select id="station">
+<option value="">Select Station</option>
+<option>Daria</option>
+<option>FLEET-CHD</option>
+<option>Hallo Majra</option>
+<option>Malloya</option>
+<option>Mauli Jagran</option>
+<option>Pipliwala Manimajra</option>
+<option>Raipur Khurd SS</option>
+<option>Sector 17A</option>
+<option>Sector 20</option>
+<option>Sector 26</option>
+<option>Sector 35</option>
+<option>Sector 42</option>
+</select>
 
 <label>Report Date</label>
 <input type="date" id="date">
@@ -106,6 +122,7 @@ button{width:100%;padding:14px;background:#35d878;color:#102016;border:0;border-
 </div>
 
 <script type="module">
+
 import { initializeApp }
 from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 
@@ -159,8 +176,11 @@ $("collection").textContent = "₹"+collection;
 $("penaltyShow").textContent = "₹"+a[4];
 $("total").textContent = "₹"+(collection+a[4]);
 
-return {swaps,collection,penalty:a[4],total:collection+a[4],
-s170:a[0],s90:a[1],s210:a[2],s110:a[3]};
+return {
+swaps,collection,penalty:a[4],
+total:collection+a[4],
+s170:a[0],s90:a[1],s210:a[2],s110:a[3]
+};
 }
 
 ["s170","s90","s210","s110","penalty"].forEach(id=>{
@@ -175,6 +195,7 @@ if(username !== "prashant01"){
 $("loginMessage").textContent = "Invalid username.";
 return;
 }
+
 if(!password){
 $("loginMessage").textContent = "Enter password.";
 return;
@@ -209,13 +230,14 @@ await signOut(auth);
 
 $("saveBtn").addEventListener("click",async()=>{
 const user = auth.currentUser;
+
 if(!user || user.uid !== adminUID){
 $("saveMessage").textContent = "Admin login required.";
 return;
 }
 
 const city = $("city").value;
-const station = $("station").value.trim();
+const station = $("station").value;
 const date = $("date").value;
 
 if(!city || !station || !date){
@@ -239,6 +261,7 @@ updatedBy:user.uid
 
 $("saveMessage").textContent = "Report saved successfully.";
 $("saveMessage").className = "small success";
+
 }catch(error){
 $("saveMessage").textContent = "Save failed: "+error.message;
 $("saveMessage").className = "small error";
@@ -260,7 +283,12 @@ if(!user || user.uid !== adminUID) return;
 $("history").textContent = "Loading...";
 
 try{
-const q = query(collection(db,"reports"),orderBy("reportDate","desc"),limit(30));
+const q = query(
+collection(db,"reports"),
+orderBy("reportDate","desc"),
+limit(30)
+);
+
 const result = await getDocs(q);
 
 if(result.empty){
@@ -269,20 +297,25 @@ return;
 }
 
 $("history").innerHTML = "";
+
 result.forEach(item=>{
 const r = item.data();
 const div = document.createElement("div");
 div.className = "report";
+
 div.innerHTML =
 "<b>"+safe(r.city)+" - "+safe(r.station)+"</b><br>"+
 "<span class='small'>"+safe(r.reportDate)+"</span><br>"+
 "Swaps: "+safe(r.swaps)+" | Revenue: ₹"+safe(r.total);
+
 $("history").appendChild(div);
 });
+
 }catch(error){
 $("history").textContent = "History failed: "+error.message;
 }
 });
+
 </script>
 </body>
 </html>
