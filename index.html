@@ -5,27 +5,24 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Battery Dost - Daily Revenue Report</title>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:16px;background:#101713;color:white;font-family:Arial}
 header{text-align:center;padding:20px}
 h1{color:#35d878;margin:0}
-.sub{color:#aabbb0;margin-top:8px}
+.sub,.small{color:#aabbb0}
 .card{background:#1b2720;padding:18px;border-radius:14px;margin:14px 0}
 label{display:block;color:#c4d2c9;margin:14px 0 7px}
 input,select{width:100%;padding:13px;border:1px solid #405347;border-radius:8px;background:#101713;color:white;font-size:16px}
 button{width:100%;padding:14px;background:#35d878;color:#102016;border:0;border-radius:8px;font-weight:bold;margin-top:14px;font-size:16px}
 .result{display:flex;justify-content:space-between;margin:15px 0}
 .total{font-size:22px;color:#35d878;font-weight:bold}
-.small{font-size:12px;color:#aabbb0}
 .hidden{display:none}
 .report{border-bottom:1px solid #405347;padding:12px 0}
 .error{color:#ff7777}
 .success{color:#35d878}
 </style>
 </head>
-
 <body>
 
 <header>
@@ -34,7 +31,7 @@ button{width:100%;padding:14px;background:#35d878;color:#102016;border:0;border-
 </header>
 
 <div class="card" id="loginBox">
-<h3>Admin Login</h3>
+<h3>Login</h3>
 <label>Username</label>
 <input id="username" placeholder="Enter Username">
 <label>Password</label>
@@ -44,22 +41,19 @@ button{width:100%;padding:14px;background:#35d878;color:#102016;border:0;border-
 </div>
 
 <div id="app" class="hidden">
-
 <div class="card">
 <div style="display:flex;justify-content:space-between;align-items:center">
-<h3>Admin Panel</h3>
+<h3 id="panelTitle">Panel</h3>
 <button id="logoutBtn" style="width:auto;margin:0">Logout</button>
 </div>
-<p class="small">Logged in as Prashant01</p>
+<p id="userInfo" class="small"></p>
 </div>
 
 <div class="card">
 <h3>Station Details</h3>
-
 <label>City</label>
 <select id="city">
-<option value="">Select City</option>
-<option>Chandigarh</option>
+<option value="Chandigarh">Chandigarh</option>
 </select>
 
 <label>Station</label>
@@ -85,19 +79,14 @@ button{width:100%;padding:14px;background:#35d878;color:#102016;border:0;border-
 
 <div class="card">
 <h3>Swap Details</h3>
-
 <label>₹170 Swaps</label>
 <input type="number" id="s170" min="0" value="0">
-
 <label>₹90 Swaps</label>
 <input type="number" id="s90" min="0" value="0">
-
 <label>₹210 Swaps</label>
 <input type="number" id="s210" min="0" value="0">
-
 <label>₹110 Swaps</label>
 <input type="number" id="s110" min="0" value="0">
-
 <label>Penalty Amount (₹)</label>
 <input type="number" id="penalty" min="0" value="0">
 </div>
@@ -118,64 +107,56 @@ button{width:100%;padding:14px;background:#35d878;color:#102016;border:0;border-
 <button id="historyBtn">Load Report History</button>
 <div id="history"></div>
 </div>
-
 </div>
 
 <script type="module">
-
-import { initializeApp }
+import {initializeApp}
 from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 
 import {
-getAuth, signInWithEmailAndPassword,
-onAuthStateChanged, signOut
+getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
 import {
-getFirestore, collection, doc, setDoc,
-getDocs, query, orderBy, limit, serverTimestamp
+getFirestore,collection,doc,setDoc,getDoc,getDocs,
+query,where,orderBy,limit,serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig = {
-apiKey: "AIzaSyB2W-nMucvRbye4fekcRldUiPahvKvF_Fs",
-authDomain: "battery-dost-reports.firebaseapp.com",
-projectId: "battery-dost-reports",
-storageBucket: "battery-dost-reports.firebasestorage.app",
-messagingSenderId: "110089765202",
-appId: "1:110089765202:web:1c922419c89d11f3397a8b",
-measurementId: "G-JZ6K9TKLML"
+apiKey:"AIzaSyB2W-nMucvRbye4fekcRldUiPahvKvF_Fs",
+authDomain:"battery-dost-reports.firebaseapp.com",
+projectId:"battery-dost-reports",
+storageBucket:"battery-dost-reports.firebasestorage.app",
+messagingSenderId:"110089765202",
+appId:"1:110089765202:web:1c922419c89d11f3397a8b",
+measurementId:"G-JZ6K9TKLML"
 };
 
-const appFirebase = initializeApp(firebaseConfig);
-const auth = getAuth(appFirebase);
-const db = getFirestore(appFirebase);
+const appFirebase=initializeApp(firebaseConfig);
+const auth=getAuth(appFirebase);
+const db=getFirestore(appFirebase);
 
-const adminUID = "ucqsUZe6S8M4fX9xxJYvmPApDr52";
-const adminEmail = "prashant01@battery-dost-reports.firebaseapp.com";
-
-const $ = id => document.getElementById(id);
+const adminUID="ucqsUZe6S8M4fX9xxJYvmPApDr52";
+const $=id=>document.getElementById(id);
+let currentRole=null;
 
 function localDate(){
-const d = new Date();
+const d=new Date();
 return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 }
-
-$("date").value = localDate();
+$("date").value=localDate();
 
 function calculate(){
-const a = ["s170","s90","s210","s110","penalty"].map(id=>{
-const n = Number($(id).value);
-return Number.isFinite(n) && n >= 0 ? n : 0;
+const a=["s170","s90","s210","s110","penalty"].map(id=>{
+const n=Number($(id).value);
+return Number.isFinite(n)&&n>=0?n:0;
 });
-
-const swaps = a[0]+a[1]+a[2]+a[3];
-const collection = a[0]*170+a[1]*90+a[2]*210+a[3]*110;
-
-$("swaps").textContent = swaps;
-$("collection").textContent = "₹"+collection;
-$("penaltyShow").textContent = "₹"+a[4];
-$("total").textContent = "₹"+(collection+a[4]);
-
+const swaps=a[0]+a[1]+a[2]+a[3];
+const collection=a[0]*170+a[1]*90+a[2]*210+a[3]*110;
+$("swaps").textContent=swaps;
+$("collection").textContent="₹"+collection;
+$("penaltyShow").textContent="₹"+a[4];
+$("total").textContent="₹"+(collection+a[4]);
 return {
 swaps,collection,penalty:a[4],
 total:collection+a[4],
@@ -188,39 +169,57 @@ $(id).addEventListener("input",calculate);
 });
 
 $("loginBtn").addEventListener("click",async()=>{
-const username = $("username").value.trim().toLowerCase();
-const password = $("password").value;
+const username=$("username").value.trim().toLowerCase();
+const password=$("password").value;
 
-if(username !== "prashant01"){
-$("loginMessage").textContent = "Invalid username.";
+if(!username||!password){
+$("loginMessage").textContent="Enter username and password.";
 return;
 }
-
-if(!password){
-$("loginMessage").textContent = "Enter password.";
-return;
-}
-
-$("loginBtn").disabled = true;
-$("loginMessage").textContent = "Logging in...";
+$("loginBtn").disabled=true;
+$("loginMessage").textContent="Logging in...";
 
 try{
-await signInWithEmailAndPassword(auth,adminEmail,password);
-$("loginMessage").textContent = "";
+const email=username+"@battery-dost-reports.firebaseapp.com";
+await signInWithEmailAndPassword(auth,email,password);
+$("loginMessage").textContent="";
 }catch(error){
-$("loginMessage").textContent = "Login failed: "+error.message;
+$("loginMessage").textContent="Login failed: "+error.message;
 }finally{
-$("loginBtn").disabled = false;
+$("loginBtn").disabled=false;
 }
 });
 
-onAuthStateChanged(auth,user=>{
-if(user && user.uid === adminUID){
-$("loginBox").classList.add("hidden");
-$("app").classList.remove("hidden");
-}else{
+onAuthStateChanged(auth,async user=>{
+if(!user){
+currentRole=null;
 $("loginBox").classList.remove("hidden");
 $("app").classList.add("hidden");
+return;
+}
+
+try{
+let profile;
+if(user.uid===adminUID){
+profile={role:"admin",username:"prashant01",active:true};
+}else{
+const snap=await getDoc(doc(db,"users",user.uid));
+if(!snap.exists()) throw new Error("Employee profile not found.");
+profile=snap.data();
+}
+
+if(profile.active!==true) throw new Error("Account inactive.");
+if(!["admin","employee"].includes(profile.role))
+throw new Error("Invalid account role.");
+
+currentRole=profile.role;
+$("loginBox").classList.add("hidden");
+$("app").classList.remove("hidden");
+$("panelTitle").textContent=currentRole==="admin"?"Admin Panel":"Employee Panel";
+$("userInfo").textContent="Logged in as "+profile.username;
+}catch(error){
+$("loginMessage").textContent=error.message;
+await signOut(auth);
 }
 });
 
@@ -229,93 +228,106 @@ await signOut(auth);
 });
 
 $("saveBtn").addEventListener("click",async()=>{
-const user = auth.currentUser;
-
-if(!user || user.uid !== adminUID){
-$("saveMessage").textContent = "Admin login required.";
+const user=auth.currentUser;
+if(!user||!currentRole){
+$("saveMessage").textContent="Login required.";
 return;
 }
 
-const city = $("city").value;
-const station = $("station").value;
-const date = $("date").value;
+const city=$("city").value;
+const station=$("station").value;
+const date=$("date").value;
 
-if(!city || !station || !date){
-$("saveMessage").textContent = "Fill City, Station and Date.";
+if(!city||!station||!date){
+$("saveMessage").textContent="Fill City, Station and Date.";
+return;
+}
+if(date!==localDate()){
+$("saveMessage").textContent="Only today's report can be submitted.";
 return;
 }
 
-const values = calculate();
-const reportId = encodeURIComponent(city+"_"+station+"_"+date);
+const values=calculate();
+const reportId=encodeURIComponent(city+"_"+station+"_"+date);
 
-$("saveBtn").disabled = true;
-$("saveMessage").textContent = "Saving report...";
+$("saveBtn").disabled=true;
+$("saveMessage").textContent="Saving report...";
 
 try{
-await setDoc(doc(db,"reports",reportId),{
+const ref=doc(db,"reports",reportId);
+const old=await getDoc(ref);
+
+if(currentRole==="employee"&&old.exists()){
+throw new Error("A report already exists for this station and date.");
+}
+
+const report={
 city,station,reportDate:date,
 ...values,
 updatedAt:serverTimestamp(),
 updatedBy:user.uid
-});
+};
 
-$("saveMessage").textContent = "Report saved successfully.";
-$("saveMessage").className = "small success";
+if(old.exists()){
+report.createdBy=old.data().createdBy;
+report.createdAt=old.data().createdAt;
+}else{
+report.createdBy=user.uid;
+report.createdAt=serverTimestamp();
+}
 
+await setDoc(ref,report);
+
+$("saveMessage").textContent="Report saved successfully.";
+$("saveMessage").className="small success";
 }catch(error){
-$("saveMessage").textContent = "Save failed: "+error.message;
-$("saveMessage").className = "small error";
+$("saveMessage").textContent="Save failed: "+error.message;
+$("saveMessage").className="small error";
 }finally{
-$("saveBtn").disabled = false;
+$("saveBtn").disabled=false;
 }
 });
 
 function safe(value){
-return String(value ?? "").replace(/[&<>"']/g,c=>({
+return String(value??"").replace(/[&<>"']/g,c=>({
 "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
 }[c]));
 }
 
 $("historyBtn").addEventListener("click",async()=>{
-const user = auth.currentUser;
-if(!user || user.uid !== adminUID) return;
+const user=auth.currentUser;
+if(!user||!currentRole)return;
 
-$("history").textContent = "Loading...";
+$("history").textContent="Loading...";
 
 try{
-const q = query(
-collection(db,"reports"),
-orderBy("reportDate","desc"),
-limit(30)
-);
+let q;
+if(currentRole==="admin"){
+q=query(collection(db,"reports"),orderBy("reportDate","desc"),limit(30));
+}else{
+q=query(collection(db,"reports"),where("createdBy","==",user.uid),orderBy("reportDate","desc"),limit(30));
+}
 
-const result = await getDocs(q);
-
+const result=await getDocs(q);
 if(result.empty){
-$("history").textContent = "No reports found.";
+$("history").textContent="No reports found.";
 return;
 }
 
-$("history").innerHTML = "";
-
+$("history").innerHTML="";
 result.forEach(item=>{
-const r = item.data();
-const div = document.createElement("div");
-div.className = "report";
-
-div.innerHTML =
-"<b>"+safe(r.city)+" - "+safe(r.station)+"</b><br>"+
+const r=item.data();
+const div=document.createElement("div");
+div.className="report";
+div.innerHTML="<b>"+safe(r.city)+" - "+safe(r.station)+"</b><br>"+
 "<span class='small'>"+safe(r.reportDate)+"</span><br>"+
 "Swaps: "+safe(r.swaps)+" | Revenue: ₹"+safe(r.total);
-
 $("history").appendChild(div);
 });
-
 }catch(error){
-$("history").textContent = "History failed: "+error.message;
+$("history").textContent="History failed: "+error.message;
 }
 });
-
 </script>
 </body>
 </html>
