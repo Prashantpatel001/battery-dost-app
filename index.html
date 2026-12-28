@@ -7,20 +7,22 @@
 <title>Battery Dost - Daily Revenue Report</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:16px;background:#101713;color:white;font-family:Arial}
-header{text-align:center;padding:20px}
+body{margin:0;padding:14px;background:#101713;color:white;font-family:Arial}
+header{text-align:center;padding:18px}
 h1{color:#35d878;margin:0}
 .sub,.small{color:#aabbb0}
-.card{background:#1b2720;padding:18px;border-radius:14px;margin:14px 0}
-label{display:block;color:#c4d2c9;margin:14px 0 7px}
+.card{background:#1b2720;padding:17px;border-radius:14px;margin:14px 0}
+label{display:block;color:#c4d2c9;margin:13px 0 7px}
 input,select{width:100%;padding:13px;border:1px solid #405347;border-radius:8px;background:#101713;color:white;font-size:16px}
-button{width:100%;padding:14px;background:#35d878;color:#102016;border:0;border-radius:8px;font-weight:bold;margin-top:14px;font-size:16px}
-.result{display:flex;justify-content:space-between;margin:15px 0}
-.total{font-size:22px;color:#35d878;font-weight:bold}
+button{padding:13px;background:#35d878;color:#102016;border:0;border-radius:8px;font-weight:bold;margin-top:12px;font-size:15px;cursor:pointer}
+.full{width:100%}
+.result{display:flex;justify-content:space-between;margin:14px 0}
+.total{font-size:21px;color:#35d878;font-weight:bold}
 .hidden{display:none}
-.report{border-bottom:1px solid #405347;padding:12px 0}
+.report{border-bottom:1px solid #405347;padding:13px 0}
 .error{color:#ff7777}
 .success{color:#35d878}
+button:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -33,18 +35,19 @@ button{width:100%;padding:14px;background:#35d878;color:#102016;border:0;border-
 <div class="card" id="loginBox">
 <h3>Login</h3>
 <label>Username</label>
-<input id="username" placeholder="Enter Username">
+<input id="username" placeholder="Enter Username" autocomplete="username">
 <label>Password</label>
-<input id="password" type="password" placeholder="Enter Password">
-<button id="loginBtn">Login</button>
+<input id="password" type="password" placeholder="Enter Password" autocomplete="current-password">
+<button id="loginBtn" class="full">Login</button>
 <p id="loginMessage" class="small"></p>
 </div>
 
 <div id="app" class="hidden">
+
 <div class="card">
 <div style="display:flex;justify-content:space-between;align-items:center">
 <h3 id="panelTitle">Panel</h3>
-<button id="logoutBtn" style="width:auto;margin:0">Logout</button>
+<button id="logoutBtn">Logout</button>
 </div>
 <p id="userInfo" class="small"></p>
 </div>
@@ -55,24 +58,10 @@ button{width:100%;padding:14px;background:#35d878;color:#102016;border:0;border-
 <select id="city">
 <option value="Chandigarh">Chandigarh</option>
 </select>
-
 <label>Station</label>
 <select id="station">
 <option value="">Select Station</option>
-<option>Daria</option>
-<option>FLEET-CHD</option>
-<option>Hallo Majra</option>
-<option>Malloya</option>
-<option>Mauli Jagran</option>
-<option>Pipliwala Manimajra</option>
-<option>Raipur Khurd SS</option>
-<option>Sector 17A</option>
-<option>Sector 20</option>
-<option>Sector 26</option>
-<option>Sector 35</option>
-<option>Sector 42</option>
 </select>
-
 <label>Report Date</label>
 <input type="date" id="date">
 </div>
@@ -80,15 +69,15 @@ button{width:100%;padding:14px;background:#35d878;color:#102016;border:0;border-
 <div class="card">
 <h3>Swap Details</h3>
 <label>₹170 Swaps</label>
-<input type="number" id="s170" min="0" value="0">
+<input type="number" id="s170" min="0" step="1" value="0">
 <label>₹90 Swaps</label>
-<input type="number" id="s90" min="0" value="0">
+<input type="number" id="s90" min="0" step="1" value="0">
 <label>₹210 Swaps</label>
-<input type="number" id="s210" min="0" value="0">
+<input type="number" id="s210" min="0" step="1" value="0">
 <label>₹110 Swaps</label>
-<input type="number" id="s110" min="0" value="0">
+<input type="number" id="s110" min="0" step="1" value="0">
 <label>Penalty Amount (₹)</label>
-<input type="number" id="penalty" min="0" value="0">
+<input type="number" id="penalty" min="0" step="0.01" value="0">
 </div>
 
 <div class="card">
@@ -98,15 +87,16 @@ button{width:100%;padding:14px;background:#35d878;color:#102016;border:0;border-
 <div class="result"><span>Penalty</span><b id="penaltyShow">₹0</b></div>
 <hr>
 <div class="result total"><span>Total Revenue</span><span id="total">₹0</span></div>
-<button id="saveBtn">Save Daily Report</button>
+<button id="saveBtn" class="full">Save Daily Report</button>
 <p id="saveMessage" class="small"></p>
 </div>
 
 <div class="card">
 <h3>Recent Reports</h3>
-<button id="historyBtn">Load Report History</button>
+<button id="historyBtn" class="full">Load Report History</button>
 <div id="history"></div>
 </div>
+
 </div>
 
 <script type="module">
@@ -122,7 +112,7 @@ getFirestore,collection,doc,setDoc,getDoc,getDocs,
 query,where,orderBy,limit,serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-const firebaseConfig = {
+const firebaseConfig={
 apiKey:"AIzaSyB2W-nMucvRbye4fekcRldUiPahvKvF_Fs",
 authDomain:"battery-dost-reports.firebaseapp.com",
 projectId:"battery-dost-reports",
@@ -132,35 +122,86 @@ appId:"1:110089765202:web:1c922419c89d11f3397a8b",
 measurementId:"G-JZ6K9TKLML"
 };
 
-const appFirebase=initializeApp(firebaseConfig);
-const auth=getAuth(appFirebase);
-const db=getFirestore(appFirebase);
+const firebase=initializeApp(firebaseConfig);
+const auth=getAuth(firebase);
+const db=getFirestore(firebase);
 
 const adminUID="ucqsUZe6S8M4fX9xxJYvmPApDr52";
 const $=id=>document.getElementById(id);
+
 let currentRole=null;
+let currentProfile=null;
+let rates={170:170,90:90,210:210,110:110};
+let editingId=null;
+let stations=[];
 
 function localDate(){
 const d=new Date();
 return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 }
+
 $("date").value=localDate();
 
-function calculate(){
-const a=["s170","s90","s210","s110","penalty"].map(id=>{
-const n=Number($(id).value);
-return Number.isFinite(n)&&n>=0?n:0;
+const defaultStations=[
+"Daria","FLEET-CHD","Hallo Majra","Malloya","Mauli Jagran",
+"Pipliwala Manimajra","Raipur Khurd SS","Sector 17A",
+"Sector 20","Sector 26","Sector 35","Sector 42"
+];
+
+function message(id,text,type="small"){
+$(id).textContent=text;
+$(id).className=type;
+}
+
+async function loadSettings(){
+const snap=await getDoc(doc(db,"settings","rates"));
+if(snap.exists()){
+const r=snap.data();
+for(const rate of [170,90,210,110]){
+const value=Number(r["rate"+rate]);
+if(Number.isFinite(value)&&value>=0)rates[rate]=value;
+}
+}
+}
+
+async function loadStations(){
+const result=await getDocs(collection(db,"stations"));
+const found=[];
+result.forEach(d=>{
+const s=d.data();
+if(s.active===true&&s.city==="Chandigarh"&&s.name)
+found.push(s.name);
 });
-const swaps=a[0]+a[1]+a[2]+a[3];
-const collection=a[0]*170+a[1]*90+a[2]*210+a[3]*110;
+stations=found.length?found:defaultStations;
+stations.sort((a,b)=>a.localeCompare(b));
+const old=$("station").value;
+$("station").innerHTML='<option value="">Select Station</option>';
+stations.forEach(name=>{
+const option=document.createElement("option");
+option.value=name;
+option.textContent=name;
+$("station").appendChild(option);
+});
+if(stations.includes(old))$("station").value=old;
+}
+
+function calculate(){
+const ids=["s170","s90","s210","s110","penalty"];
+const v={};
+for(const id of ids){
+const n=Number($(id).value);
+v[id]=Number.isFinite(n)&&n>=0?n:0;
+}
+const swaps=v.s170+v.s90+v.s210+v.s110;
+const collection=v.s170*rates[170]+v.s90*rates[90]+v.s210*rates[210]+v.s110*rates[110];
+const total=collection+v.penalty;
 $("swaps").textContent=swaps;
-$("collection").textContent="₹"+collection;
-$("penaltyShow").textContent="₹"+a[4];
-$("total").textContent="₹"+(collection+a[4]);
-return {
-swaps,collection,penalty:a[4],
-total:collection+a[4],
-s170:a[0],s90:a[1],s210:a[2],s110:a[3]
+$("collection").textContent="₹"+collection.toFixed(2);
+$("penaltyShow").textContent="₹"+v.penalty.toFixed(2);
+$("total").textContent="₹"+total.toFixed(2);
+return{
+swaps,collection,penalty:v.penalty,total,
+s170:v.s170,s90:v.s90,s210:v.s210,s110:v.s110
 };
 }
 
@@ -168,121 +209,133 @@ s170:a[0],s90:a[1],s210:a[2],s110:a[3]
 $(id).addEventListener("input",calculate);
 });
 
+function clearForm(){
+editingId=null;
+$("station").value="";
+$("date").value=localDate();
+["s170","s90","s210","s110","penalty"].forEach(id=>$(id).value=0);
+$("saveBtn").textContent="Save Daily Report";
+calculate();
+}
+
 $("loginBtn").addEventListener("click",async()=>{
 const username=$("username").value.trim().toLowerCase();
 const password=$("password").value;
-
 if(!username||!password){
-$("loginMessage").textContent="Enter username and password.";
+message("loginMessage","Enter username and password.","error");
 return;
 }
 $("loginBtn").disabled=true;
-$("loginMessage").textContent="Logging in...";
-
+message("loginMessage","Logging in...");
 try{
 const email=username+"@battery-dost-reports.firebaseapp.com";
 await signInWithEmailAndPassword(auth,email,password);
-$("loginMessage").textContent="";
-}catch(error){
-$("loginMessage").textContent="Login failed: "+error.message;
-}finally{
-$("loginBtn").disabled=false;
+message("loginMessage","");
+}catch(e){
+message("loginMessage","Login failed: "+e.message,"error");
 }
+$("loginBtn").disabled=false;
 });
 
 onAuthStateChanged(auth,async user=>{
 if(!user){
 currentRole=null;
+currentProfile=null;
 $("loginBox").classList.remove("hidden");
 $("app").classList.add("hidden");
 return;
 }
-
 try{
 let profile;
 if(user.uid===adminUID){
 profile={role:"admin",username:"prashant01",active:true};
 }else{
 const snap=await getDoc(doc(db,"users",user.uid));
-if(!snap.exists()) throw new Error("Employee profile not found.");
+if(!snap.exists()){
+throw new Error("Employee profile missing. UID: "+user.uid);
+}
 profile=snap.data();
 }
-
-if(profile.active!==true) throw new Error("Account inactive.");
-if(!["admin","employee"].includes(profile.role))
-throw new Error("Invalid account role.");
-
+if(profile.active!==true)throw new Error("Account inactive.");
+if(!["admin","employee"].includes(profile.role))throw new Error("Invalid account role.");
 currentRole=profile.role;
+currentProfile=profile;
+await loadSettings();
+await loadStations();
 $("loginBox").classList.add("hidden");
 $("app").classList.remove("hidden");
 $("panelTitle").textContent=currentRole==="admin"?"Admin Panel":"Employee Panel";
-$("userInfo").textContent="Logged in as "+profile.username;
-}catch(error){
-$("loginMessage").textContent=error.message;
+$("userInfo").textContent="Logged in as "+(profile.username||user.email);
+if(currentRole==="employee"){
+$("date").value=localDate();
+}
+calculate();
+}catch(e){
+message("loginMessage",e.message,"error");
 await signOut(auth);
 }
 });
 
 $("logoutBtn").addEventListener("click",async()=>{
 await signOut(auth);
+clearForm();
 });
 
 $("saveBtn").addEventListener("click",async()=>{
 const user=auth.currentUser;
 if(!user||!currentRole){
-$("saveMessage").textContent="Login required.";
+message("saveMessage","Login required.","error");
 return;
 }
-
 const city=$("city").value;
 const station=$("station").value;
 const date=$("date").value;
-
-if(!city||!station||!date){
-$("saveMessage").textContent="Fill City, Station and Date.";
+if(!station||!date){
+message("saveMessage","Select station and date.","error");
 return;
 }
-if(date!==localDate()){
-$("saveMessage").textContent="Only today's report can be submitted.";
+if(currentRole==="employee"&&date!==localDate()){
+message("saveMessage","Employees can submit or edit today's report only.","error");
 return;
 }
-
 const values=calculate();
+if(!["s170","s90","s210","s110","penalty"].every(id=>
+Number.isFinite(Number($(id).value))&&Number($(id).value)>=0)){
+message("saveMessage","Invalid number entered.","error");
+return;
+}
 const reportId=encodeURIComponent(city+"_"+station+"_"+date);
-
 $("saveBtn").disabled=true;
-$("saveMessage").textContent="Saving report...";
-
+message("saveMessage","Saving report...");
 try{
 const ref=doc(db,"reports",reportId);
 const old=await getDoc(ref);
-
-if(currentRole==="employee"&&old.exists()){
-throw new Error("A report already exists for this station and date.");
-}
-
-const report={
+let report={
 city,station,reportDate:date,
 ...values,
 updatedAt:serverTimestamp(),
 updatedBy:user.uid
 };
-
 if(old.exists()){
-report.createdBy=old.data().createdBy;
-report.createdAt=old.data().createdAt;
+const previous=old.data();
+if(currentRole==="employee"){
+if(previous.createdBy!==user.uid)
+throw new Error("This report belongs to another employee.");
+if(date!==localDate())
+throw new Error("Editing period has expired.");
+}
+report.createdBy=previous.createdBy;
+report.createdAt=previous.createdAt;
 }else{
+if(editingId)throw new Error("Report no longer exists.");
 report.createdBy=user.uid;
 report.createdAt=serverTimestamp();
 }
-
 await setDoc(ref,report);
-
-$("saveMessage").textContent="Report saved successfully.";
-$("saveMessage").className="small success";
-}catch(error){
-$("saveMessage").textContent="Save failed: "+error.message;
-$("saveMessage").className="small error";
+message("saveMessage","Report saved successfully.","success");
+clearForm();
+}catch(e){
+message("saveMessage","Save failed: "+e.message,"error");
 }finally{
 $("saveBtn").disabled=false;
 }
@@ -297,37 +350,68 @@ return String(value??"").replace(/[&<>"']/g,c=>({
 $("historyBtn").addEventListener("click",async()=>{
 const user=auth.currentUser;
 if(!user||!currentRole)return;
-
 $("history").textContent="Loading...";
-
 try{
 let q;
 if(currentRole==="admin"){
 q=query(collection(db,"reports"),orderBy("reportDate","desc"),limit(30));
 }else{
-q=query(collection(db,"reports"),where("createdBy","==",user.uid),orderBy("reportDate","desc"),limit(30));
+q=query(collection(db,"reports"),
+where("createdBy","==",user.uid),
+orderBy("reportDate","desc"),limit(30));
 }
-
 const result=await getDocs(q);
+$("history").innerHTML="";
 if(result.empty){
 $("history").textContent="No reports found.";
 return;
 }
-
-$("history").innerHTML="";
 result.forEach(item=>{
 const r=item.data();
 const div=document.createElement("div");
 div.className="report";
-div.innerHTML="<b>"+safe(r.city)+" - "+safe(r.station)+"</b><br>"+
-"<span class='small'>"+safe(r.reportDate)+"</span><br>"+
-"Swaps: "+safe(r.swaps)+" | Revenue: ₹"+safe(r.total);
+const title=document.createElement("b");
+title.textContent=(r.city||"")+" - "+(r.station||"");
+const date=document.createElement("div");
+date.className="small";
+date.textContent=r.reportDate||"";
+const info=document.createElement("div");
+info.textContent="Swaps: "+(r.swaps??0)+" | Revenue: ₹"+(r.total??0);
+div.append(title,date,info);
+if(currentRole==="admin"||(r.createdBy===user.uid&&r.reportDate===localDate())){
+const edit=document.createElement("button");
+edit.textContent="Edit Report";
+edit.addEventListener("click",()=>{
+loadReportForEdit(item.id,r);
+});
+div.appendChild(edit);
+}
 $("history").appendChild(div);
 });
-}catch(error){
-$("history").textContent="History failed: "+error.message;
+}catch(e){
+$("history").textContent="History failed: "+e.message;
 }
 });
+
+async function loadReportForEdit(id,r){
+if(currentRole==="employee"&&r.reportDate!==localDate()){
+message("saveMessage","Editing period has expired.","error");
+return;
+}
+editingId=id;
+$("city").value=r.city||"Chandigarh";
+$("station").value=r.station||"";
+$("date").value=r.reportDate||localDate();
+$("s170").value=r.s170??0;
+$("s90").value=r.s90??0;
+$("s210").value=r.s210??0;
+$("s110").value=r.s110??0;
+$("penalty").value=r.penalty??0;
+$("saveBtn").textContent="Update Daily Report";
+calculate();
+message("saveMessage","Editing report: "+id,"small");
+window.scrollTo({top:0,behavior:"smooth"});
+}
 </script>
 </body>
 </html>
