@@ -191,8 +191,12 @@ $("refreshDashboard").onclick=async()=>{try{await refreshDashboard()}catch(e){ms
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function formatDate(d){if(!d)return "";const x=new Date(d+"T12:00:00");return x.toLocaleDateString("en-US",{weekday:"short",day:"2-digit",month:"short",year:"numeric"})}
 function copyText(r){
-// Use words instead of currency symbols/prefixes so WhatsApp treats this as plain text.
-const amount=n=>Number(n||0).toFixed(2).replace(/\.00$/," ").trim()+" rupees";
+// Break WhatsApp's automatic number detection only inside amount values.
+const amount=n=>{
+  const raw=Number(n||0).toFixed(2).replace(/\.00$/,'');
+  const protectedNumber=raw.replace(/\d/g, (digit, index)=>digit + (index < raw.length-1 && /\d/.test(raw[index+1]) ? '\u200B' : ''));
+  return protectedNumber + ' rupees';
+};
 const lines=["📊 Revenue Report","",
 `🗓 ${formatDate(r.reportDate)}`,
 `🏪 ${r.station||""}`,"",
