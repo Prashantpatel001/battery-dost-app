@@ -12,7 +12,7 @@ body{margin:0;padding:14px;background:var(--bg);color:var(--white);font-family:A
 header{position:relative;text-align:center;padding:16px 8px}
 h1{color:var(--green);margin:0 0 5px;font-size:25px}
 .sub,.small{color:var(--muted);font-size:13px}
-.gear{position:absolute;right:4px;top:12px;width:42px;height:42px;padding:0;margin:0;border-radius:50%;background:var(--secBtn);color:var(--secText);border:1px solid var(--secBorder);font-size:20px;font-weight:bold;line-height:40px}
+.gear{position:absolute;right:4px;top:12px;width:42px;height:42px;padding:0;margin:0;border-radius:50%;background:var(--secBtn);color:var(--secText);border:1px solid var(--secBorder);font-size:20px;font-weight:bold}
 .card{background:var(--card);padding:16px;border:1px solid var(--line);border-radius:15px;margin:13px 0}
 h3{margin:0 0 13px;font-size:18px}
 label{display:block;color:var(--muted);margin:12px 0 6px;font-size:14px}
@@ -23,7 +23,7 @@ button.danger{background:#512c2c;color:#ffecec;border:1px solid #804343}
 button:disabled{opacity:.5}
 .full{width:100%}.hidden{display:none!important}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0}
-.total{font-size:20px;color:var(--green);font-weight:bold}.muted{color:var(--muted)}
+.total{font-size:20px;color:var(--green);font-weight:bold}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .stat{background:var(--card2);padding:13px;border-radius:11px;border:1px solid var(--line)}
 .stat b{display:block;font-size:19px;color:var(--green);margin-top:6px;overflow-wrap:anywhere}
@@ -53,12 +53,13 @@ hr{border:0;border-top:1px solid var(--line)}
 <h3 data-i18n="loginTitle">Admin Login</h3>
 <label data-i18n="username">Username</label><input id="username" data-i18n-ph="usernamePh" placeholder="Enter username" autocomplete="username">
 <label data-i18n="password">Password</label><input id="password" type="password" data-i18n-ph="passwordPh" placeholder="Enter password" autocomplete="current-password">
-<button id="loginBtn" class="full" data-i18n="login">Login</button><p id="loginMessage" class="small"></p>
+<button id="loginBtn" class="full" data-i18n="login">Login</button>
+<p id="loginMessage" class="small"></p>
 </div>
 
 <main id="app" class="hidden">
 <div class="card">
-<div class="row"><h3 id="panelTitle">Admin Dashboard</h3><button id="logoutBtn" class="secondary" data-i18n="logout">Logout</button></div>
+<div class="row"><h3>Admin Dashboard</h3><button id="logoutBtn" class="secondary" data-i18n="logout">Logout</button></div>
 <div class="small" id="userInfo">Personal report account</div>
 </div>
 
@@ -96,7 +97,8 @@ hr{border:0;border-top:1px solid var(--line)}
 <div class="row"><span data-i18n="penalty">Penalty</span><b id="penaltyShow">₹0.00</b></div>
 <hr>
 <div class="row total"><span data-i18n="totalRevenue">Total Revenue</span><span id="total">₹0.00</span></div>
-<button id="saveBtn" class="full" data-i18n="save">Save Daily Report</button><p id="saveMessage" class="small"></p>
+<button id="saveBtn" class="full" data-i18n="save">Save Daily Report</button>
+<p id="saveMessage" class="small"></p>
 </div>
 
 <div class="card">
@@ -123,6 +125,9 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut,EmailAuthProvider,reauthenticateWithCredential,updatePassword} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import {getFirestore,collection,doc,setDoc,getDoc,getDocs,query,orderBy,limit,serverTimestamp,deleteDoc} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
+/* Koi bhi script error ab login box ke neeche lal text me dikhega */
+window.addEventListener("error",e=>{const p=document.getElementById("loginMessage");if(p){p.textContent="Script error: "+e.message;p.className="small error"}});
+
 const firebaseConfig={
 apiKey:"AIzaSyB2W-nMucvRbye4fekcRldUiPahvKvF_Fs",
 authDomain:"battery-dost-reports.firebaseapp.com",
@@ -132,13 +137,19 @@ messagingSenderId:"110089765202",
 appId:"1:110089765202:web:1c922419c89d11f3397a8b",
 measurementId:"G-JZ6K9TKLML"
 };
-const appFirebase=initializeApp(firebaseConfig),auth=getAuth(appFirebase),db=getFirestore(appFirebase);
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
 const adminUID="ucqsUZe6S8M4fX9xxJYvmPApDr52";
-const $=id=>document.getElementById(id);
-let rates={170:170,90:90,210:210,110:110},stations=[],allReports=[],editingId=null;
 
-/* ---------- Language & theme (saved in this browser) ---------- */
-const T={
+const $=id=>document.getElementById(id);
+let rates={170:170,90:90,210:210,110:110};
+let stations=[];
+let allReports=[];
+let editingId=null;
+
+/* ---------- Language and theme (saved in this browser) ---------- */
+const TEXT={
 en:{subtitle:"DAILY REVENUE REPORT",loginTitle:"Admin Login",username:"Username",password:"Password",login:"Login",usernamePh:"Enter username",passwordPh:"Enter password",
 dashboard:"Dashboard",todayRevenue:"Today's Revenue",todaySwaps:"Today's Swaps",monthRevenue:"This Month Revenue",monthSwaps:"This Month Swaps",refresh:"Refresh Dashboard",
 stationDetails:"Station Details",city:"City",station:"Station",reportDate:"Report Date",swapDetails:"Swap Details",penaltyAmt:"Penalty Amount (₹)",
@@ -158,12 +169,12 @@ confirmPw:"नया पासवर्ड दोबारा लिखें",u
 };
 let lang=localStorage.getItem("bd_lang")||"en";
 let theme=localStorage.getItem("bd_theme")||"dark";
-const t=k=>(T[lang]&&T[lang][k])||T.en[k]||k;
+function tr(key){return (TEXT[lang]&&TEXT[lang][key])||TEXT.en[key]||key}
 
 function applyLang(){
 document.documentElement.lang=lang;
-document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=t(el.dataset.i18n)});
-document.querySelectorAll("[data-i18n-ph]").forEach(el=>{el.placeholder=t(el.dataset.i18nPh)});
+document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=tr(el.dataset.i18n)});
+document.querySelectorAll("[data-i18n-ph]").forEach(el=>{el.placeholder=tr(el.dataset.i18nPh)});
 }
 function applyTheme(){document.body.classList.toggle("light",theme==="light")}
 function setLang(v){lang=v;localStorage.setItem("bd_lang",v);applyLang()}
@@ -172,28 +183,48 @@ function setTheme(v){theme=v;localStorage.setItem("bd_theme",v);applyTheme()}
 /* ---------- Helpers ---------- */
 function localDate(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}
 function money(n){return "₹"+Number(n||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})}
-function msg(id,tx,cls="small"){$(id).textContent=tx;$(id).className=cls}
+function msg(id,text,cls="small"){$(id).textContent=text;$(id).className=cls}
 function reportId(city,station,date){return encodeURIComponent(city+"_"+station+"_"+date)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function formatDate(d){if(!d)return "";const x=new Date(d+"T12:00:00");return x.toLocaleDateString("en-US",{weekday:"short",day:"2-digit",month:"short",year:"numeric"})}
+
 function calc(){
-const v={};["s170","s90","s210","s110","penalty"].forEach(k=>{const n=Number($(k).value);v[k]=Number.isFinite(n)&&n>=0?n:0});
+const v={};
+["s170","s90","s210","s110","penalty"].forEach(k=>{const n=Number($(k).value);v[k]=Number.isFinite(n)&&n>=0?n:0});
 const swaps=v.s170+v.s90+v.s210+v.s110;
 const collection=v.s170*rates[170]+v.s90*rates[90]+v.s210*rates[210]+v.s110*rates[110];
 const total=collection+v.penalty;
-$("swaps").textContent=swaps;$("collection").textContent=money(collection);$("penaltyShow").textContent=money(v.penalty);$("total").textContent=money(total);
+$("swaps").textContent=swaps;
+$("collection").textContent=money(collection);
+$("penaltyShow").textContent=money(v.penalty);
+$("total").textContent=money(total);
 return {swaps,collection,penalty:v.penalty,total,s170:v.s170,s90:v.s90,s210:v.s210,s110:v.s110};
 }
 ["s170","s90","s210","s110","penalty"].forEach(k=>$(k).addEventListener("input",calc));
-function clearForm(){editingId=null;$("station").value="";$("date").value=localDate();["s170","s90","s210","s110","penalty"].forEach(k=>$(k).value=0);$("saveBtn").textContent=t("save");calc()}
 
-async function loadSettings(){const s=await getDoc(doc(db,"settings","rates"));if(s.exists()){const d=s.data();[170,90,210,110].forEach(r=>{const n=Number(d["rate"+r]);if(Number.isFinite(n)&&n>=0)rates[r]=n})}}
+function clearForm(){
+editingId=null;$("station").value="";$("date").value=localDate();
+["s170","s90","s210","s110","penalty"].forEach(k=>$(k).value=0);
+$("saveBtn").textContent=tr("save");calc();
+}
+
+/* ---------- Firebase data loaders ---------- */
+async function loadSettings(){
+const s=await getDoc(doc(db,"settings","rates"));
+if(s.exists()){const d=s.data();[170,90,210,110].forEach(r=>{const n=Number(d["rate"+r]);if(Number.isFinite(n)&&n>=0)rates[r]=n})}
+}
 async function loadStations(){
-const snap=await getDocs(collection(db,"stations"));const found=[];
+const snap=await getDocs(collection(db,"stations"));
+const found=[];
 snap.forEach(d=>{const x=d.data();if(x.active===true&&x.city==="Chandigarh"&&x.name)found.push(x.name)});
 const fallback=["Daria","FLEET-CHD","Hallo Majra","Malloya","Mauli Jagran","Pipliwala Manimajra","Raipur Khurd SS","Sector 17A","Sector 20","Sector 26","Sector 35","Sector 42"];
 stations=(found.length?found:fallback).sort((a,b)=>a.localeCompare(b));
-const old=$("station").value;$("station").innerHTML='<option value="">Select Station</option>';
-$("filterStation").innerHTML=`<option value="">${t("allStations")}</option>`;
-stations.forEach(n=>{for(const id of ["station","filterStation"]){const o=document.createElement("option");o.value=n;o.textContent=n;$(id).appendChild(o)}});
+const old=$("station").value;
+$("station").innerHTML='<option value="">Select Station</option>';
+$("filterStation").innerHTML=`<option value="">${tr("allStations")}</option>`;
+stations.forEach(n=>{
+["station","filterStation"].forEach(id=>{const o=document.createElement("option");o.value=n;o.textContent=n;$(id).appendChild(o)});
+});
 if(stations.includes(old))$("station").value=old;
 }
 
@@ -202,20 +233,42 @@ $("loginBtn").onclick=async()=>{
 const u=$("username").value.trim().toLowerCase(),p=$("password").value;
 if(!u||!p){msg("loginMessage","Enter username and password.","error");return}
 $("loginBtn").disabled=true;
-try{await signInWithEmailAndPassword(auth,u+"@battery-dost-reports.firebaseapp.com",p);msg("loginMessage","")}
-catch(e){msg("loginMessage","Login failed: "+e.message,"error")}
-$("loginBtn").disabled=false;
-};
-onAuthStateChanged(auth,async user=>{
-if(!user){$("loginBox").classList.remove("hidden");$("app").classList.add("hidden");return}
-if(user.uid!==adminUID){msg("loginMessage","This app is restricted to the Admin account.","error");await signOut(auth);return}
 try{
-await loadSettings();await loadStations();
-$("loginBox").classList.add("hidden");$("app").classList.remove("hidden");
+await signInWithEmailAndPassword(auth,u+"@battery-dost-reports.firebaseapp.com",p);
+msg("loginMessage","");
+}catch(e){
+msg("loginMessage","Login failed: "+e.message,"error");
+}finally{
+$("loginBtn").disabled=false;
+}
+};
+
+onAuthStateChanged(auth,async user=>{
+if(!user){
+$("loginBox").classList.remove("hidden");
+$("app").classList.add("hidden");
+return;
+}
+if(user.uid!==adminUID){
+msg("loginMessage","This app is restricted to the Admin account.","error");
+await signOut(auth);
+return;
+}
+try{
+await loadSettings();
+await loadStations();
+$("loginBox").classList.add("hidden");
+$("app").classList.remove("hidden");
 $("userInfo").textContent="Logged in as prashant01";
-$("date").value=localDate();$("filterMonth").value=localDate().slice(0,7);$("stationMonth").value=localDate().slice(0,7);
-calc();await refreshDashboard();
-}catch(e){msg("loginMessage","App loading failed: "+e.message,"error");await signOut(auth)}
+$("date").value=localDate();
+$("filterMonth").value=localDate().slice(0,7);
+$("stationMonth").value=localDate().slice(0,7);
+calc();
+await refreshDashboard();
+}catch(e){
+msg("loginMessage","App loading failed: "+e.message,"error");
+await signOut(auth);
+}
 });
 $("logoutBtn").onclick=()=>signOut(auth);
 
@@ -225,36 +278,61 @@ const user=auth.currentUser,city=$("city").value,station=$("station").value,date
 if(!user||user.uid!==adminUID){msg("saveMessage","Admin login required.","error");return}
 if(!station||!date){msg("saveMessage","Select station and date.","error");return}
 const vals=calc();
-if(!["s170","s90","s210","s110","penalty"].every(k=>Number.isFinite(Number($(k).value))&&Number($(k).value)>=0)){msg("saveMessage","Enter valid non-negative numbers.","error");return}
+if(!["s170","s90","s210","s110","penalty"].every(k=>Number.isFinite(Number($(k).value))&&Number($(k).value)>=0)){
+msg("saveMessage","Enter valid non-negative numbers.","error");return;
+}
 const id=editingId||reportId(city,station,date);
 $("saveBtn").disabled=true;msg("saveMessage","Saving...");
 try{
-const ref=doc(db,"reports",id),old=await getDoc(ref);
+const ref=doc(db,"reports",id);
+const old=await getDoc(ref);
 const data={city,station,reportDate:date,...vals,updatedAt:serverTimestamp(),updatedBy:user.uid};
-if(old.exists()){data.createdBy=old.data().createdBy||user.uid;data.createdAt=old.data().createdAt||serverTimestamp()}
-else{data.createdBy=user.uid;data.createdAt=serverTimestamp()}
+if(old.exists()){
+data.createdBy=old.data().createdBy||user.uid;
+data.createdAt=old.data().createdAt||serverTimestamp();
+}else{
+data.createdBy=user.uid;
+data.createdAt=serverTimestamp();
+}
 await setDoc(ref,data);
-msg("saveMessage","Report saved successfully.","success");clearForm();await refreshDashboard();await loadHistory();
-}catch(e){msg("saveMessage","Save failed: "+e.message,"error")}
-finally{$("saveBtn").disabled=false}
+msg("saveMessage","Report saved successfully.","success");
+clearForm();
+await refreshDashboard();
+await loadHistory();
+}catch(e){
+msg("saveMessage","Save failed: "+e.message,"error");
+}finally{
+$("saveBtn").disabled=false;
+}
 };
 
 /* ---------- Data ---------- */
 async function fetchReports(){
 const q=query(collection(db,"reports"),orderBy("reportDate","desc"),limit(500));
-const s=await getDocs(q);allReports=[];s.forEach(d=>allReports.push({id:d.id,...d.data()}));return allReports;
+const s=await getDocs(q);
+allReports=[];
+s.forEach(d=>allReports.push({id:d.id,...d.data()}));
+return allReports;
 }
-function totals(rows){return rows.reduce((a,r)=>({revenue:a.revenue+Number(r.total??r.totalRevenue??0),swaps:a.swaps+Number(r.swaps??r.totalSwaps??0)}),{revenue:0,swaps:0})}
+function totals(rows){
+return rows.reduce((a,r)=>({
+revenue:a.revenue+Number(r.total??r.totalRevenue??0),
+swaps:a.swaps+Number(r.swaps??r.totalSwaps??0)
+}),{revenue:0,swaps:0});
+}
 async function refreshDashboard(){
 await fetchReports();
 const today=localDate(),month=today.slice(0,7);
-const t1=totals(allReports.filter(r=>r.reportDate===today)),m1=totals(allReports.filter(r=>(r.reportDate||"").startsWith(month)));
-$("todayRevenue").textContent=money(t1.revenue);$("todaySwaps").textContent=t1.swaps;
-$("monthRevenue").textContent=money(m1.revenue);$("monthSwaps").textContent=m1.swaps;
+const todayTotals=totals(allReports.filter(r=>r.reportDate===today));
+const monthTotals=totals(allReports.filter(r=>(r.reportDate||"").startsWith(month)));
+$("todayRevenue").textContent=money(todayTotals.revenue);
+$("todaySwaps").textContent=todayTotals.swaps;
+$("monthRevenue").textContent=money(monthTotals.revenue);
+$("monthSwaps").textContent=monthTotals.swaps;
 }
-$("refreshDashboard").onclick=async()=>{try{await refreshDashboard()}catch(e){msg("saveMessage","Dashboard failed: "+e.message,"error")}};
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function formatDate(d){if(!d)return "";const x=new Date(d+"T12:00:00");return x.toLocaleDateString("en-US",{weekday:"short",day:"2-digit",month:"short",year:"numeric"})}
+$("refreshDashboard").onclick=async()=>{
+try{await refreshDashboard()}catch(e){msg("saveMessage","Dashboard failed: "+e.message,"error")}
+};
 
 /* ---------- WhatsApp copy format ----------
    Koi currency symbol nahi (₹ / Rs. / rupees), kyunki usse WhatsApp number ko link banata hai.
@@ -293,8 +371,172 @@ const rows=[
 ["3rd Swap Count",r.s210,rates[210]],["4th Swap Count",r.s110,rates[110]]
 ];
 root.innerHTML=`<div class="modalBack" id="modalBack"><section class="modal">
-<h2>Revenue Report</h2><div class="small">${esc(r.station)} · ${esc(formatDate(r.reportDate))}</div>
+<h2>Revenue Report</h2>
+<div class="small">${esc(r.station)} · ${esc(formatDate(r.reportDate))}</div>
 <div style="text-align:center;margin:17px"><span class="pill">SUBMITTED</span></div>
 ${rows.map(x=>`<div class="detail"><b>${x[0]}</b><span><span class="rate">${Number(x[1]||0)} × ${money(x[2])}</span><br><b>${money(Number(x[1]||0)*Number(x[2]))}</b></span></div>`).join("")}
 <div class="detail"><b>Penalty Collected</b><b>${money(r.penalty||0)}</b></div>
-<div
+<div class="grand row"><span>Total Collection</span><span>${money(r.total??r.totalRevenue??0)}</span></div>
+<div class="actions"><button id="doneModal" class="secondary">${tr("close")}</button><button id="copyModal">Copy</button></div>
+<p id="copyStatus" class="small"></p>
+</section></div>`;
+$("doneModal").onclick=()=>{root.className="hidden";root.innerHTML=""};
+$("modalBack").onclick=e=>{if(e.target.id==="modalBack")$("doneModal").click()};
+$("copyModal").onclick=async()=>{
+const text=copyText(r);
+try{
+await navigator.clipboard.writeText(text);
+msg("copyStatus","Report copied. Paste it in WhatsApp.","success");
+}catch(e){
+const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();
+const ok=document.execCommand("copy");ta.remove();
+msg("copyStatus",ok?"Report copied.":"Copy failed. Please allow clipboard access.",ok?"success":"error");
+}
+};
+}
+
+/* ---------- History ---------- */
+async function loadHistory(){
+$("history").textContent="Loading reports...";
+try{
+if(!allReports.length)await fetchReports();
+let rows=[...allReports];
+const d=$("filterDate").value,m=$("filterMonth").value,s=$("filterStation").value;
+if(d)rows=rows.filter(r=>r.reportDate===d);
+if(m)rows=rows.filter(r=>(r.reportDate||"").startsWith(m));
+if(s)rows=rows.filter(r=>r.station===s);
+$("history").innerHTML="";
+if(!rows.length){$("history").textContent="No reports found.";return}
+rows.forEach(r=>{
+const div=document.createElement("div");div.className="report";
+const title=document.createElement("b");title.textContent=(r.station||"")+" · "+(r.reportDate||"");
+const summary=document.createElement("div");summary.className="small";
+summary.textContent="Swaps: "+(r.swaps??0)+" | Total: "+money(r.total??r.totalRevenue??0);
+const actions=document.createElement("div");actions.className="actions";
+const view=document.createElement("button");view.textContent=tr("view");view.className="secondary";view.onclick=()=>showReport(r);
+const edit=document.createElement("button");edit.textContent=tr("edit");edit.onclick=()=>loadForEdit(r);
+const del=document.createElement("button");del.textContent=tr("del");del.className="danger";del.onclick=()=>deleteReport(r,del);
+actions.append(view,edit,del);
+div.append(title,summary,actions);
+$("history").append(div);
+});
+}catch(e){$("history").textContent="History failed: "+e.message}
+}
+$("historyBtn").onclick=loadHistory;
+$("clearFilters").onclick=()=>{$("filterDate").value="";$("filterMonth").value="";$("filterStation").value="";loadHistory()};
+
+async function deleteReport(r,button){
+const user=auth.currentUser;
+if(!user||user.uid!==adminUID){alert("Admin login required.");return}
+const label=(r.station||"Unknown station")+" · "+(r.reportDate||"No date");
+if(!confirm("Delete this report permanently?\n\n"+label+"\nTotal: "+money(r.total??r.totalRevenue??0)+"\n\nThis cannot be undone."))return;
+button.disabled=true;button.textContent="Deleting...";
+try{
+await deleteDoc(doc(db,"reports",r.id));
+if(editingId===r.id)clearForm();
+allReports=allReports.filter(x=>x.id!==r.id);
+await refreshDashboard();
+await loadHistory();
+msg("saveMessage","Report deleted successfully.","success");
+}catch(e){
+button.disabled=false;button.textContent=tr("del");alert("Delete failed: "+e.message);
+}
+}
+function loadForEdit(r){
+editingId=r.id;
+$("city").value=r.city||"Chandigarh";
+$("station").value=r.station||"";
+$("date").value=r.reportDate||localDate();
+["s170","s90","s210","s110","penalty"].forEach(k=>$(k).value=r[k]??0);
+$("saveBtn").textContent="Update Daily Report";
+calc();
+msg("saveMessage","Editing report: "+r.id);
+window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ---------- Station summary ---------- */
+$("stationSummaryBtn").onclick=async()=>{
+try{
+if(!allReports.length)await fetchReports();
+const m=$("stationMonth").value;
+const rows=allReports.filter(r=>!m||(r.reportDate||"").startsWith(m));
+const map={};
+rows.forEach(r=>{const k=r.station||"Unknown";map[k]=(map[k]||0)+Number(r.total??r.totalRevenue??0)});
+const root=$("stationSummary");root.innerHTML="";
+const names=Object.keys(map).sort();
+if(!names.length){root.textContent="No reports found.";return}
+names.forEach(n=>{
+const line=document.createElement("div");line.className="row";
+const a=document.createElement("span");a.textContent=n;
+const b=document.createElement("b");b.textContent=money(map[n]);
+line.append(a,b);root.append(line);
+});
+}catch(e){msg("stationSummary","Summary failed: "+e.message,"error")}
+};
+
+/* ---------- Settings (⋮ menu) ---------- */
+function closeModal(){const root=$("modalRoot");root.className="hidden";root.innerHTML=""}
+function openSettings(){
+const root=$("modalRoot");root.className="";
+const loggedIn=!!auth.currentUser;
+root.innerHTML=`<div class="modalBack" id="modalBack"><section class="modal">
+<h2>${tr("settings")}</h2>
+<label>${tr("language")}</label>
+<select id="langSel"><option value="en">English</option><option value="hi">हिन्दी</option></select>
+<label>${tr("theme")}</label>
+<select id="themeSel"><option value="dark">${tr("dark")}</option><option value="light">${tr("light")}</option></select>
+${loggedIn?`<hr style="margin:16px 0">
+<h3>${tr("changePw")}</h3>
+<label>${tr("currentPw")}</label><input type="password" id="curPw" autocomplete="current-password">
+<label>${tr("newPw")}</label><input type="password" id="newPw" autocomplete="new-password">
+<label>${tr("confirmPw")}</label><input type="password" id="newPw2" autocomplete="new-password">
+<button id="pwBtn" class="full">${tr("updatePw")}</button>
+<p id="pwMsg" class="small"></p>`:""}
+<div class="actions"><button id="closeSet" class="secondary">${tr("close")}</button></div>
+</section></div>`;
+$("langSel").value=lang;
+$("themeSel").value=theme;
+$("langSel").onchange=e=>{setLang(e.target.value);openSettings()};
+$("themeSel").onchange=e=>setTheme(e.target.value);
+$("closeSet").onclick=closeModal;
+$("modalBack").onclick=e=>{if(e.target.id==="modalBack")closeModal()};
+if(loggedIn)$("pwBtn").onclick=changePassword;
+}
+
+async function changePassword(){
+const cur=$("curPw").value,n1=$("newPw").value,n2=$("newPw2").value;
+if(!cur||!n1||!n2){msg("pwMsg","Fill all fields.","error");return}
+if(n1.length<6){msg("pwMsg","New password must be at least 6 characters.","error");return}
+if(n1!==n2){msg("pwMsg","New passwords do not match.","error");return}
+if(n1===cur){msg("pwMsg","New password must be different.","error");return}
+const user=auth.currentUser;
+if(!user){msg("pwMsg","Login first.","error");return}
+$("pwBtn").disabled=true;msg("pwMsg","Updating...");
+try{
+const cred=EmailAuthProvider.credential(user.email,cur);
+await reauthenticateWithCredential(user,cred);
+await updatePassword(user,n1);
+msg("pwMsg","Password updated successfully.","success");
+$("curPw").value="";$("newPw").value="";$("newPw2").value="";
+}catch(e){
+const code=e.code||"";
+let text=e.message;
+if(code.includes("wrong-password")||code.includes("invalid-credential"))text="Current password is wrong.";
+if(code.includes("requires-recent-login"))text="Please logout and login again, then retry.";
+msg("pwMsg","Failed: "+text,"error");
+}finally{
+$("pwBtn").disabled=false;
+}
+}
+$("settingsBtn").onclick=openSettings;
+
+/* ---------- Init ---------- */
+applyLang();
+applyTheme();
+$("date").value=localDate();
+$("filterMonth").value=localDate().slice(0,7);
+$("stationMonth").value=localDate().slice(0,7);
+calc();
+</script>
+</body>
+</html>
