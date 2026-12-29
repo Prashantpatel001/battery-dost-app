@@ -191,28 +191,25 @@ $("refreshDashboard").onclick=async()=>{try{await refreshDashboard()}catch(e){ms
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function formatDate(d){if(!d)return "";const x=new Date(d+"T12:00:00");return x.toLocaleDateString("en-US",{weekday:"short",day:"2-digit",month:"short",year:"numeric"})}
 
-// WhatsApp auto-link fix:
-// Har digit ke beech zero-width space (U+200B) lagta hai, taaki WhatsApp
-// number ko link/clickable na banaye. Example: 170 -> 1​7​0
-// ₹ symbol nahi use hota, kyunki ₹ + number pe WhatsApp link banata hai.
-const ZW="\u200B";
-const protectDigits=s=>String(s).replace(/\d(?=\d)/g,c=>c+ZW);
+// WhatsApp copy format: triple backtick ke andar text ko WhatsApp link nahi banata.
 function copyText(r){
-const amount=n=>{
-const raw=Number(n||0).toFixed(2).replace(/\.00$/,"");
-return protectDigits(raw)+" rupees";
-};
-const count=n=>protectDigits(Number(n||0));
-const lines=["📊 Revenue Report","",
-`🗓 ${formatDate(r.reportDate)}`,
-`🏪 ${r.station||""}`,"",
-`1st Swap Count: ${count(r.s170)} × ${amount(rates[170])} = ${amount(Number(r.s170||0)*rates[170])}`,
-`2nd Swap Count: ${count(r.s90)} × ${amount(rates[90])} = ${amount(Number(r.s90||0)*rates[90])}`,
-`3rd Swap Count: ${count(r.s210)} × ${amount(rates[210])} = ${amount(Number(r.s210||0)*rates[210])}`,
-`4th Swap Count: ${count(r.s110)} × ${amount(rates[110])} = ${amount(Number(r.s110||0)*rates[110])}`,
-`Penalty Collected: ${amount(r.penalty)}`,"───────",
-`Total Collection: ${amount(r.total??r.totalRevenue??0)}`,"","⏳ Submitted"];
-return lines.join("\n");
+const amount=n=>Number(n||0).toFixed(2).replace(/\.00$/,"");
+const s170=Number(r.s170||0),s90=Number(r.s90||0),s210=Number(r.s210||0),s110=Number(r.s110||0);
+const lines=[
+"📊 REVENUE REPORT",
+`Date    : ${formatDate(r.reportDate)}`,
+`Station : ${r.station||""}`,
+"",
+`1st Swap : ${s170} x ₹${rates[170]} = ₹${amount(s170*rates[170])}`,
+`2nd Swap : ${s90} x ₹${rates[90]} = ₹${amount(s90*rates[90])}`,
+`3rd Swap : ${s210} x ₹${rates[210]} = ₹${amount(s210*rates[210])}`,
+`4th Swap : ${s110} x ₹${rates[110]} = ₹${amount(s110*rates[110])}`,
+`Penalty  : ₹${amount(r.penalty)}`,
+"---------------------",
+`TOTAL    : ₹${amount(r.total??r.totalRevenue??0)}`,
+"Status   : Submitted"
+];
+return "```\n"+lines.join("\n")+"\n```";
 }
 
 function showReport(r){
