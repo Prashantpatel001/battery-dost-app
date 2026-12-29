@@ -101,12 +101,6 @@ button:disabled{opacity:.5}.full{width:100%}.hidden{display:none!important}
 <div id="stationSummary" class="small"></div>
 </div>
 
-<div class="card">
-<h3>Backup</h3>
-<p class="small">Download a JSON backup of reports currently available in your account. Keep this file somewhere safe.</p>
-<button id="backupBtn" class="full secondary">Download Data Backup</button>
-<p id="backupMessage" class="small"></p>
-</div>
 </main>
 
 <div id="modalRoot" class="hidden"></div>
@@ -114,7 +108,7 @@ button:disabled{opacity:.5}.full{width:100%}.hidden{display:none!important}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import {getFirestore,collection,doc,setDoc,getDoc,getDocs,deleteDoc,query,orderBy,limit,serverTimestamp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import {getFirestore,collection,doc,setDoc,getDoc,getDocs,query,orderBy,limit,serverTimestamp,deleteDoc} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig={
 apiKey:"AIzaSyB2W-nMucvRbye4fekcRldUiPahvKvF_Fs",
@@ -197,13 +191,15 @@ $("refreshDashboard").onclick=async()=>{try{await refreshDashboard()}catch(e){ms
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function formatDate(d){if(!d)return "";const x=new Date(d+"T12:00:00");return x.toLocaleDateString("en-US",{weekday:"short",day:"2-digit",month:"short",year:"numeric"})}
 function copyText(r){
+const rs="Rs.\u200B";
+const amount=n=>rs+Number(n||0).toFixed(2).replace(/\.00$/,"" );
 const lines=["📊 Revenue Report","",`🗓 ${formatDate(r.reportDate)}`,`🏪 ${r.station||""}`,"",
-`1st Swap Count: ${Number(r.s170||0)} × Rs.${Number(rates[170]).toFixed(2)} = Rs.${(Number(r.s170||0)*rates[170]).toFixed(2).replace(/\.00$/,"")}`,
-`2nd Swap Count: ${Number(r.s90||0)} × Rs.${Number(rates[90]).toFixed(2)} = Rs.${(Number(r.s90||0)*rates[90]).toFixed(2).replace(/\.00$/,"")}`,
-`3rd Swap Count: ${Number(r.s210||0)} × Rs.${Number(rates[210]).toFixed(2)} = Rs.${(Number(r.s210||0)*rates[210]).toFixed(2).replace(/\.00$/,"")}`,
-`4th Swap Count: ${Number(r.s110||0)} × Rs.${Number(rates[110]).toFixed(2)} = Rs.${(Number(r.s110||0)*rates[110]).toFixed(2).replace(/\.00$/,"")}`,
-`Penalty Collected: Rs.${Number(r.penalty||0).toFixed(2)}`,"───────",
-`Total Collection: Rs.${Number(r.total??r.totalRevenue??0).toFixed(2)}`,"","⏳ Submitted"];
+`1st Swap Count: ${Number(r.s170||0)} × ${amount(rates[170])} = ${amount(Number(r.s170||0)*rates[170])}`,
+`2nd Swap Count: ${Number(r.s90||0)} × ${amount(rates[90])} = ${amount(Number(r.s90||0)*rates[90])}`,
+`3rd Swap Count: ${Number(r.s210||0)} × ${amount(rates[210])} = ${amount(Number(r.s210||0)*rates[210])}`,
+`4th Swap Count: ${Number(r.s110||0)} × ${amount(rates[110])} = ${amount(Number(r.s110||0)*rates[110])}`,
+`Penalty Collected: ${amount(r.penalty)}`,"───────",
+`Total Collection: ${amount(r.total??r.totalRevenue??0)}`,"","⏳ Submitted"];
 return lines.join("\n");
 }
 function showReport(r){
@@ -239,25 +235,27 @@ const summary=document.createElement("div");summary.className="small";summary.te
 const actions=document.createElement("div");actions.className="actions";
 const view=document.createElement("button");view.textContent="View Report";view.className="secondary";view.onclick=()=>showReport(r);
 const edit=document.createElement("button");edit.textContent="Edit Report";edit.onclick=()=>loadForEdit(r);
-const del=document.createElement("button");del.textContent="Delete Report";del.className="danger";del.onclick=()=>deleteReport(r);
+const del=document.createElement("button");del.textContent="Delete Report";del.className="danger";del.onclick=()=>deleteReport(r,del);
 actions.append(view,edit,del);div.append(title,summary,actions);$("history").append(div);
 });
 }catch(e){$("history").textContent="History failed: "+e.message}
 }
 $("historyBtn").onclick=loadHistory;
 $("clearFilters").onclick=()=>{$("filterDate").value="";$("filterMonth").value="";$("filterStation").value="";loadHistory()};
-async function deleteReport(r){
-if(!auth.currentUser||auth.currentUser.uid!==adminUID){alert("Admin login required.");return}
-const label=(r.station||"Unknown station")+" · "+(r.reportDate||"");
-if(!confirm("Are you sure you want to permanently delete this report?\n\n"+label+"\n\nThis action cannot be undone."))return;
+async function deleteReport(r,button){
+const user=auth.currentUser;
+if(!user||user.uid!==adminUID){alert("Admin login required.");return}
+const label=(r.station||"Unknown station")+" · "+(r.reportDate||"No date");
+if(!confirm("Delete this report permanently?\n\n"+label+"\nTotal: "+money(r.total??r.totalRevenue??0)+"\n\nThis cannot be undone."))return;
+button.disabled=true;button.textContent="Deleting...";
 try{
 await deleteDoc(doc(db,"reports",r.id));
 if(editingId===r.id)clearForm();
 allReports=allReports.filter(x=>x.id!==r.id);
 await refreshDashboard();
 await loadHistory();
-alert("Report deleted successfully.");
-}catch(e){alert("Delete failed: "+e.message)}
+msg("saveMessage","Report deleted successfully.","success");
+}catch(e){button.disabled=false;button.textContent="Delete Report";alert("Delete failed: "+e.message)}
 }
 function loadForEdit(r){
 editingId=r.id;$("city").value=r.city||"Chandigarh";$("station").value=r.station||"";$("date").value=r.reportDate||localDate();
@@ -271,10 +269,6 @@ const root=$("stationSummary");root.innerHTML="";
 const names=Object.keys(map).sort();if(!names.length){root.textContent="No reports found.";return}
 names.forEach(n=>{const line=document.createElement("div");line.className="row";const a=document.createElement("span");a.textContent=n;const b=document.createElement("b");b.textContent=money(map[n]);line.append(a,b);root.append(line)});
 }catch(e){msg("stationSummary","Summary failed: "+e.message,"error")}
-};
-$("backupBtn").onclick=async()=>{
-try{await fetchReports();const payload={project:"battery-dost-reports",exportedAt:new Date().toISOString(),reports:allReports};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="battery-dost-backup-"+localDate()+".json";a.click();URL.revokeObjectURL(url);msg("backupMessage","Backup downloaded.","success")}
-catch(e){msg("backupMessage","Backup failed: "+e.message,"error")}
 };
 $("date").value=localDate();$("filterMonth").value=localDate().slice(0,7);$("stationMonth").value=localDate().slice(0,7);calc();
 </script>
