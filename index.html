@@ -5,17 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Battery Dost - Daily Revenue Report</title>
 <style>
-:root{--bg:#0d1512;--card:#18231e;--card2:#202d27;--line:#34453b;--green:#35d878;--muted:#aabbb0;--white:#f5fff8;--red:#ff7777}
+:root{--bg:#0d1512;--card:#18231e;--card2:#202d27;--line:#34453b;--green:#35d878;--muted:#aabbb0;--white:#f5fff8;--red:#ff7777;--input:#101713;--inputBorder:#405347;--secBtn:#293a31;--secText:#eafff0;--secBorder:#496052}
+body.light{--bg:#eef6f1;--card:#ffffff;--card2:#f2f8f4;--line:#c9dccf;--green:#1aa35a;--muted:#4e6255;--white:#14201a;--red:#c62828;--input:#ffffff;--inputBorder:#b9ccc0;--secBtn:#e3efe7;--secText:#14201a;--secBorder:#b9ccc0}
 *{box-sizing:border-box}
 body{margin:0;padding:14px;background:var(--bg);color:var(--white);font-family:Arial,sans-serif}
-header{text-align:center;padding:16px 8px}h1{color:var(--green);margin:0 0 5px;font-size:25px}.sub,.small{color:var(--muted);font-size:13px}
+header{position:relative;text-align:center;padding:16px 8px}
+h1{color:var(--green);margin:0 0 5px;font-size:25px}
+.sub,.small{color:var(--muted);font-size:13px}
+.gear{position:absolute;right:4px;top:12px;width:42px;height:42px;padding:0;margin:0;border-radius:50%;background:var(--secBtn);color:var(--secText);border:1px solid var(--secBorder);font-size:20px;font-weight:bold;line-height:40px}
 .card{background:var(--card);padding:16px;border:1px solid var(--line);border-radius:15px;margin:13px 0}
-h3{margin:0 0 13px;font-size:18px}label{display:block;color:#c4d2c9;margin:12px 0 6px;font-size:14px}
-input,select{width:100%;padding:12px;border:1px solid #405347;border-radius:9px;background:#101713;color:white;font-size:16px}
+h3{margin:0 0 13px;font-size:18px}
+label{display:block;color:var(--muted);margin:12px 0 6px;font-size:14px}
+input,select{width:100%;padding:12px;border:1px solid var(--inputBorder);border-radius:9px;background:var(--input);color:var(--white);font-size:16px}
 button{padding:12px 14px;background:var(--green);color:#102016;border:0;border-radius:9px;font-weight:bold;margin-top:10px;font-size:14px;cursor:pointer}
-button.secondary{background:#293a31;color:#eafff0;border:1px solid #496052}
+button.secondary{background:var(--secBtn);color:var(--secText);border:1px solid var(--secBorder)}
 button.danger{background:#512c2c;color:#ffecec;border:1px solid #804343}
-button:disabled{opacity:.5}.full{width:100%}.hidden{display:none!important}
+button:disabled{opacity:.5}
+.full{width:100%}.hidden{display:none!important}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0}
 .total{font-size:20px;color:var(--green);font-weight:bold}.muted{color:var(--muted)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
@@ -25,89 +31,96 @@ button:disabled{opacity:.5}.full{width:100%}.hidden{display:none!important}
 .error{color:var(--red)}.success{color:var(--green)}
 .actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1;min-width:100px}
 .modalBack{position:fixed;inset:0;background:#000b;display:flex;align-items:flex-end;justify-content:center;z-index:10;padding:12px}
-.modal{background:#1b2a32;color:#f4f8fa;border:1px solid #3a4a52;border-radius:20px 20px 14px 14px;padding:19px;width:100%;max-width:520px;max-height:88vh;overflow:auto}
-.modal h2{margin:0 0 6px;font-size:21px}.pill{display:inline-block;border:1px solid #287d58;color:#7de6aa;padding:6px 12px;border-radius:20px;font-size:11px;font-weight:bold;letter-spacing:1px}
-.detail{display:flex;justify-content:space-between;gap:10px;padding:13px 2px;border-bottom:1px solid #34434b}.detail:last-child{border:0}
-.detail .rate{color:#aebdc3;font-size:12px;text-align:right}.grand{background:#1c3935;border-radius:10px;padding:14px;font-weight:bold}
+.modal{background:var(--card);color:var(--white);border:1px solid var(--line);border-radius:20px 20px 14px 14px;padding:19px;width:100%;max-width:520px;max-height:88vh;overflow:auto}
+.modal h2{margin:0 0 6px;font-size:21px}
+.pill{display:inline-block;border:1px solid #287d58;color:#7de6aa;padding:6px 12px;border-radius:20px;font-size:11px;font-weight:bold;letter-spacing:1px}
+body.light .pill{color:#14703f;border-color:#14703f}
+.detail{display:flex;justify-content:space-between;gap:10px;padding:13px 2px;border-bottom:1px solid var(--line)}.detail:last-child{border:0}
+.detail .rate{color:var(--muted);font-size:12px;text-align:right}
+.grand{background:var(--card2);border-radius:10px;padding:14px;font-weight:bold}
+hr{border:0;border-top:1px solid var(--line)}
 @media(min-width:700px){body{max-width:760px;margin:auto}.grid{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
-<header><h1>BATTERY DOST</h1><div class="sub">DAILY REVENUE REPORT</div></header>
+<header>
+<button id="settingsBtn" class="gear" title="Settings">⋮</button>
+<h1>BATTERY DOST</h1>
+<div class="sub" data-i18n="subtitle">DAILY REVENUE REPORT</div>
+</header>
 
 <div class="card" id="loginBox">
-<h3>Admin Login</h3>
-<label>Username</label><input id="username" placeholder="Enter username" autocomplete="username">
-<label>Password</label><input id="password" type="password" placeholder="Enter password" autocomplete="current-password">
-<button id="loginBtn" class="full">Login</button><p id="loginMessage" class="small"></p>
+<h3 data-i18n="loginTitle">Admin Login</h3>
+<label data-i18n="username">Username</label><input id="username" data-i18n-ph="usernamePh" placeholder="Enter username" autocomplete="username">
+<label data-i18n="password">Password</label><input id="password" type="password" data-i18n-ph="passwordPh" placeholder="Enter password" autocomplete="current-password">
+<button id="loginBtn" class="full" data-i18n="login">Login</button><p id="loginMessage" class="small"></p>
 </div>
 
 <main id="app" class="hidden">
 <div class="card">
-<div class="row"><h3 id="panelTitle">Admin Dashboard</h3><button id="logoutBtn" class="secondary">Logout</button></div>
+<div class="row"><h3 id="panelTitle">Admin Dashboard</h3><button id="logoutBtn" class="secondary" data-i18n="logout">Logout</button></div>
 <div class="small" id="userInfo">Personal report account</div>
 </div>
 
 <div class="card">
-<h3>Dashboard</h3>
+<h3 data-i18n="dashboard">Dashboard</h3>
 <div class="grid">
-<div class="stat"><span class="small">Today's Revenue</span><b id="todayRevenue">₹0.00</b></div>
-<div class="stat"><span class="small">Today's Swaps</span><b id="todaySwaps">0</b></div>
-<div class="stat"><span class="small">This Month Revenue</span><b id="monthRevenue">₹0.00</b></div>
-<div class="stat"><span class="small">This Month Swaps</span><b id="monthSwaps">0</b></div>
+<div class="stat"><span class="small" data-i18n="todayRevenue">Today's Revenue</span><b id="todayRevenue">₹0.00</b></div>
+<div class="stat"><span class="small" data-i18n="todaySwaps">Today's Swaps</span><b id="todaySwaps">0</b></div>
+<div class="stat"><span class="small" data-i18n="monthRevenue">This Month Revenue</span><b id="monthRevenue">₹0.00</b></div>
+<div class="stat"><span class="small" data-i18n="monthSwaps">This Month Swaps</span><b id="monthSwaps">0</b></div>
 </div>
-<button id="refreshDashboard" class="secondary full">Refresh Dashboard</button>
-</div>
-
-<div class="card">
-<h3>Station Details</h3>
-<label>City</label><select id="city"><option value="Chandigarh">Chandigarh</option></select>
-<label>Station</label><select id="station"><option value="">Select Station</option></select>
-<label>Report Date</label><input type="date" id="date">
+<button id="refreshDashboard" class="secondary full" data-i18n="refresh">Refresh Dashboard</button>
 </div>
 
 <div class="card">
-<h3>Swap Details</h3>
+<h3 data-i18n="stationDetails">Station Details</h3>
+<label data-i18n="city">City</label><select id="city"><option value="Chandigarh">Chandigarh</option></select>
+<label data-i18n="station">Station</label><select id="station"><option value="">Select Station</option></select>
+<label data-i18n="reportDate">Report Date</label><input type="date" id="date">
+</div>
+
+<div class="card">
+<h3 data-i18n="swapDetails">Swap Details</h3>
 <label>₹170 Swaps</label><input type="number" id="s170" min="0" step="1" value="0">
 <label>₹90 Swaps</label><input type="number" id="s90" min="0" step="1" value="0">
 <label>₹210 Swaps</label><input type="number" id="s210" min="0" step="1" value="0">
 <label>₹110 Swaps</label><input type="number" id="s110" min="0" step="1" value="0">
-<label>Penalty Amount (₹)</label><input type="number" id="penalty" min="0" step="0.01" value="0">
+<label data-i18n="penaltyAmt">Penalty Amount (₹)</label><input type="number" id="penalty" min="0" step="0.01" value="0">
 </div>
 
 <div class="card">
-<h3>Revenue Summary</h3>
-<div class="row"><span>Total Swaps</span><b id="swaps">0</b></div>
-<div class="row"><span>Swap Collection</span><b id="collection">₹0.00</b></div>
-<div class="row"><span>Penalty</span><b id="penaltyShow">₹0.00</b></div>
-<hr style="border-color:var(--line)">
-<div class="row total"><span>Total Revenue</span><span id="total">₹0.00</span></div>
-<button id="saveBtn" class="full">Save Daily Report</button><p id="saveMessage" class="small"></p>
+<h3 data-i18n="revenueSummary">Revenue Summary</h3>
+<div class="row"><span data-i18n="totalSwaps">Total Swaps</span><b id="swaps">0</b></div>
+<div class="row"><span data-i18n="swapCollection">Swap Collection</span><b id="collection">₹0.00</b></div>
+<div class="row"><span data-i18n="penalty">Penalty</span><b id="penaltyShow">₹0.00</b></div>
+<hr>
+<div class="row total"><span data-i18n="totalRevenue">Total Revenue</span><span id="total">₹0.00</span></div>
+<button id="saveBtn" class="full" data-i18n="save">Save Daily Report</button><p id="saveMessage" class="small"></p>
 </div>
 
 <div class="card">
-<h3>Report History</h3>
-<label>Filter by date</label><input type="date" id="filterDate">
-<label>Filter by month</label><input type="month" id="filterMonth">
-<label>Filter by station</label><select id="filterStation"><option value="">All Stations</option></select>
-<div class="actions"><button id="historyBtn">Load Reports</button><button id="clearFilters" class="secondary">Clear Filters</button></div>
+<h3 data-i18n="historyTitle">Report History</h3>
+<label data-i18n="filterDate">Filter by date</label><input type="date" id="filterDate">
+<label data-i18n="filterMonth">Filter by month</label><input type="month" id="filterMonth">
+<label data-i18n="filterStation">Filter by station</label><select id="filterStation"><option value="" data-i18n="allStations">All Stations</option></select>
+<div class="actions"><button id="historyBtn" data-i18n="loadReports">Load Reports</button><button id="clearFilters" class="secondary" data-i18n="clearFilters">Clear Filters</button></div>
 <div id="history" class="small">Load reports to view history.</div>
 </div>
 
 <div class="card">
-<h3>Station-wise Summary</h3>
-<label>Month</label><input type="month" id="stationMonth">
-<button id="stationSummaryBtn" class="full secondary">Show Station Summary</button>
+<h3 data-i18n="stationSummary">Station-wise Summary</h3>
+<label data-i18n="month">Month</label><input type="month" id="stationMonth">
+<button id="stationSummaryBtn" class="full secondary" data-i18n="showSummary">Show Station Summary</button>
 <div id="stationSummary" class="small"></div>
 </div>
-
 </main>
 
 <div id="modalRoot" class="hidden"></div>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut,EmailAuthProvider,reauthenticateWithCredential,updatePassword} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import {getFirestore,collection,doc,setDoc,getDoc,getDocs,query,orderBy,limit,serverTimestamp,deleteDoc} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig={
@@ -124,9 +137,42 @@ const adminUID="ucqsUZe6S8M4fX9xxJYvmPApDr52";
 const $=id=>document.getElementById(id);
 let rates={170:170,90:90,210:210,110:110},stations=[],allReports=[],editingId=null;
 
+/* ---------- Language & theme (saved in this browser) ---------- */
+const T={
+en:{subtitle:"DAILY REVENUE REPORT",loginTitle:"Admin Login",username:"Username",password:"Password",login:"Login",usernamePh:"Enter username",passwordPh:"Enter password",
+dashboard:"Dashboard",todayRevenue:"Today's Revenue",todaySwaps:"Today's Swaps",monthRevenue:"This Month Revenue",monthSwaps:"This Month Swaps",refresh:"Refresh Dashboard",
+stationDetails:"Station Details",city:"City",station:"Station",reportDate:"Report Date",swapDetails:"Swap Details",penaltyAmt:"Penalty Amount (₹)",
+revenueSummary:"Revenue Summary",totalSwaps:"Total Swaps",swapCollection:"Swap Collection",penalty:"Penalty",totalRevenue:"Total Revenue",save:"Save Daily Report",
+historyTitle:"Report History",filterDate:"Filter by date",filterMonth:"Filter by month",filterStation:"Filter by station",allStations:"All Stations",
+loadReports:"Load Reports",clearFilters:"Clear Filters",stationSummary:"Station-wise Summary",month:"Month",showSummary:"Show Station Summary",
+settings:"Settings",language:"Language",theme:"Theme",dark:"Dark",light:"Light",changePw:"Change Password",currentPw:"Current password",newPw:"New password",
+confirmPw:"Confirm new password",updatePw:"Update Password",close:"Close",logout:"Logout",view:"View Report",edit:"Edit Report",del:"Delete Report"},
+hi:{subtitle:"दैनिक राजस्व रिपोर्ट",loginTitle:"एडमिन लॉगिन",username:"यूज़रनेम",password:"पासवर्ड",login:"लॉगिन",usernamePh:"यूज़रनेम डालें",passwordPh:"पासवर्ड डालें",
+dashboard:"डैशबोर्ड",todayRevenue:"आज की आय",todaySwaps:"आज के स्वैप",monthRevenue:"इस महीने की आय",monthSwaps:"इस महीने के स्वैप",refresh:"डैशबोर्ड रीफ़्रेश करें",
+stationDetails:"स्टेशन विवरण",city:"शहर",station:"स्टेशन",reportDate:"रिपोर्ट तारीख",swapDetails:"स्वैप विवरण",penaltyAmt:"जुर्माना राशि (₹)",
+revenueSummary:"आय सारांश",totalSwaps:"कुल स्वैप",swapCollection:"स्वैप कलेक्शन",penalty:"जुर्माना",totalRevenue:"कुल आय",save:"दैनिक रिपोर्ट सेव करें",
+historyTitle:"रिपोर्ट इतिहास",filterDate:"तारीख से फ़िल्टर",filterMonth:"महीने से फ़िल्टर",filterStation:"स्टेशन से फ़िल्टर",allStations:"सभी स्टेशन",
+loadReports:"रिपोर्ट लोड करें",clearFilters:"फ़िल्टर हटाएं",stationSummary:"स्टेशन-वार सारांश",month:"महीना",showSummary:"स्टेशन सारांश दिखाएं",
+settings:"सेटिंग्स",language:"भाषा",theme:"थीम",dark:"डार्क",light:"लाइट",changePw:"पासवर्ड बदलें",currentPw:"वर्तमान पासवर्ड",newPw:"नया पासवर्ड",
+confirmPw:"नया पासवर्ड दोबारा लिखें",updatePw:"पासवर्ड अपडेट करें",close:"बंद करें",logout:"लॉगआउट",view:"रिपोर्ट देखें",edit:"एडिट करें",del:"हटाएं"}
+};
+let lang=localStorage.getItem("bd_lang")||"en";
+let theme=localStorage.getItem("bd_theme")||"dark";
+const t=k=>(T[lang]&&T[lang][k])||T.en[k]||k;
+
+function applyLang(){
+document.documentElement.lang=lang;
+document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=t(el.dataset.i18n)});
+document.querySelectorAll("[data-i18n-ph]").forEach(el=>{el.placeholder=t(el.dataset.i18nPh)});
+}
+function applyTheme(){document.body.classList.toggle("light",theme==="light")}
+function setLang(v){lang=v;localStorage.setItem("bd_lang",v);applyLang()}
+function setTheme(v){theme=v;localStorage.setItem("bd_theme",v);applyTheme()}
+
+/* ---------- Helpers ---------- */
 function localDate(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}
 function money(n){return "₹"+Number(n||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})}
-function msg(id,t,cls="small"){$(id).textContent=t;$(id).className=cls}
+function msg(id,tx,cls="small"){$(id).textContent=tx;$(id).className=cls}
 function reportId(city,station,date){return encodeURIComponent(city+"_"+station+"_"+date)}
 function calc(){
 const v={};["s170","s90","s210","s110","penalty"].forEach(k=>{const n=Number($(k).value);v[k]=Number.isFinite(n)&&n>=0?n:0});
@@ -137,7 +183,8 @@ $("swaps").textContent=swaps;$("collection").textContent=money(collection);$("pe
 return {swaps,collection,penalty:v.penalty,total,s170:v.s170,s90:v.s90,s210:v.s210,s110:v.s110};
 }
 ["s170","s90","s210","s110","penalty"].forEach(k=>$(k).addEventListener("input",calc));
-function clearForm(){editingId=null;$("station").value="";$("date").value=localDate();["s170","s90","s210","s110","penalty"].forEach(k=>$(k).value=0);$("saveBtn").textContent="Save Daily Report";calc()}
+function clearForm(){editingId=null;$("station").value="";$("date").value=localDate();["s170","s90","s210","s110","penalty"].forEach(k=>$(k).value=0);$("saveBtn").textContent=t("save");calc()}
+
 async function loadSettings(){const s=await getDoc(doc(db,"settings","rates"));if(s.exists()){const d=s.data();[170,90,210,110].forEach(r=>{const n=Number(d["rate"+r]);if(Number.isFinite(n)&&n>=0)rates[r]=n})}}
 async function loadStations(){
 const snap=await getDocs(collection(db,"stations"));const found=[];
@@ -145,10 +192,12 @@ snap.forEach(d=>{const x=d.data();if(x.active===true&&x.city==="Chandigarh"&&x.n
 const fallback=["Daria","FLEET-CHD","Hallo Majra","Malloya","Mauli Jagran","Pipliwala Manimajra","Raipur Khurd SS","Sector 17A","Sector 20","Sector 26","Sector 35","Sector 42"];
 stations=(found.length?found:fallback).sort((a,b)=>a.localeCompare(b));
 const old=$("station").value;$("station").innerHTML='<option value="">Select Station</option>';
-$("filterStation").innerHTML='<option value="">All Stations</option>';
+$("filterStation").innerHTML=`<option value="">${t("allStations")}</option>`;
 stations.forEach(n=>{for(const id of ["station","filterStation"]){const o=document.createElement("option");o.value=n;o.textContent=n;$(id).appendChild(o)}});
 if(stations.includes(old))$("station").value=old;
 }
+
+/* ---------- Login / logout ---------- */
 $("loginBtn").onclick=async()=>{
 const u=$("username").value.trim().toLowerCase(),p=$("password").value;
 if(!u||!p){msg("loginMessage","Enter username and password.","error");return}
@@ -160,62 +209,83 @@ $("loginBtn").disabled=false;
 onAuthStateChanged(auth,async user=>{
 if(!user){$("loginBox").classList.remove("hidden");$("app").classList.add("hidden");return}
 if(user.uid!==adminUID){msg("loginMessage","This app is restricted to the Admin account.","error");await signOut(auth);return}
-try{await loadSettings();await loadStations();$("loginBox").classList.add("hidden");$("app").classList.remove("hidden");$("userInfo").textContent="Logged in as prashant01";$("date").value=localDate();$("filterMonth").value=localDate().slice(0,7);$("stationMonth").value=localDate().slice(0,7);calc();await refreshDashboard()}
-catch(e){msg("loginMessage","App loading failed: "+e.message,"error");await signOut(auth)}
+try{
+await loadSettings();await loadStations();
+$("loginBox").classList.add("hidden");$("app").classList.remove("hidden");
+$("userInfo").textContent="Logged in as prashant01";
+$("date").value=localDate();$("filterMonth").value=localDate().slice(0,7);$("stationMonth").value=localDate().slice(0,7);
+calc();await refreshDashboard();
+}catch(e){msg("loginMessage","App loading failed: "+e.message,"error");await signOut(auth)}
 });
 $("logoutBtn").onclick=()=>signOut(auth);
+
+/* ---------- Save ---------- */
 $("saveBtn").onclick=async()=>{
 const user=auth.currentUser,city=$("city").value,station=$("station").value,date=$("date").value;
 if(!user||user.uid!==adminUID){msg("saveMessage","Admin login required.","error");return}
 if(!station||!date){msg("saveMessage","Select station and date.","error");return}
-const vals=calc();if(!["s170","s90","s210","s110","penalty"].every(k=>Number.isFinite(Number($(k).value))&&Number($(k).value)>=0)){msg("saveMessage","Enter valid non-negative numbers.","error");return}
-const id=editingId||reportId(city,station,date);$("saveBtn").disabled=true;msg("saveMessage","Saving...");
+const vals=calc();
+if(!["s170","s90","s210","s110","penalty"].every(k=>Number.isFinite(Number($(k).value))&&Number($(k).value)>=0)){msg("saveMessage","Enter valid non-negative numbers.","error");return}
+const id=editingId||reportId(city,station,date);
+$("saveBtn").disabled=true;msg("saveMessage","Saving...");
 try{
 const ref=doc(db,"reports",id),old=await getDoc(ref);
 const data={city,station,reportDate:date,...vals,updatedAt:serverTimestamp(),updatedBy:user.uid};
 if(old.exists()){data.createdBy=old.data().createdBy||user.uid;data.createdAt=old.data().createdAt||serverTimestamp()}
 else{data.createdBy=user.uid;data.createdAt=serverTimestamp()}
-await setDoc(ref,data);msg("saveMessage","Report saved successfully.","success");clearForm();await refreshDashboard();await loadHistory()
+await setDoc(ref,data);
+msg("saveMessage","Report saved successfully.","success");clearForm();await refreshDashboard();await loadHistory();
 }catch(e){msg("saveMessage","Save failed: "+e.message,"error")}
 finally{$("saveBtn").disabled=false}
 };
+
+/* ---------- Data ---------- */
 async function fetchReports(){
-const q=query(collection(db,"reports"),orderBy("reportDate","desc"),limit(500));const s=await getDocs(q);allReports=[];s.forEach(d=>allReports.push({id:d.id,...d.data()}));return allReports;
+const q=query(collection(db,"reports"),orderBy("reportDate","desc"),limit(500));
+const s=await getDocs(q);allReports=[];s.forEach(d=>allReports.push({id:d.id,...d.data()}));return allReports;
 }
 function totals(rows){return rows.reduce((a,r)=>({revenue:a.revenue+Number(r.total??r.totalRevenue??0),swaps:a.swaps+Number(r.swaps??r.totalSwaps??0)}),{revenue:0,swaps:0})}
 async function refreshDashboard(){
-await fetchReports();const today=localDate(),month=today.slice(0,7),t=totals(allReports.filter(r=>r.reportDate===today)),m=totals(allReports.filter(r=>(r.reportDate||"").startsWith(month)));
-$("todayRevenue").textContent=money(t.revenue);$("todaySwaps").textContent=t.swaps;$("monthRevenue").textContent=money(m.revenue);$("monthSwaps").textContent=m.swaps;
+await fetchReports();
+const today=localDate(),month=today.slice(0,7);
+const t1=totals(allReports.filter(r=>r.reportDate===today)),m1=totals(allReports.filter(r=>(r.reportDate||"").startsWith(month)));
+$("todayRevenue").textContent=money(t1.revenue);$("todaySwaps").textContent=t1.swaps;
+$("monthRevenue").textContent=money(m1.revenue);$("monthSwaps").textContent=m1.swaps;
 }
 $("refreshDashboard").onclick=async()=>{try{await refreshDashboard()}catch(e){msg("saveMessage","Dashboard failed: "+e.message,"error")}};
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function formatDate(d){if(!d)return "";const x=new Date(d+"T12:00:00");return x.toLocaleDateString("en-US",{weekday:"short",day:"2-digit",month:"short",year:"numeric"})}
 
-// WhatsApp copy format (normal font, no code block).
-// Amounts me koi currency symbol nahi hai, kyunki ₹ / Rs. / rupees ke saath WhatsApp number ko link banata hai.
-// *text* WhatsApp me bold banata hai.
+/* ---------- WhatsApp copy format ----------
+   Koi currency symbol nahi (₹ / Rs. / rupees), kyunki usse WhatsApp number ko link banata hai.
+   *text* WhatsApp me bold banta hai. Emoji se look aata hai. */
 function copyText(r){
 const amt=n=>Number(n||0).toFixed(2).replace(/\.00$/,"");
-const d=new Date(r.reportDate+"T12:00:00").toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});
+const d=new Date(r.reportDate+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"2-digit",month:"short",year:"numeric"});
+const line="━━━━━━━━━━━━━━━━";
 const s170=Number(r.s170||0),s90=Number(r.s90||0),s210=Number(r.s210||0),s110=Number(r.s110||0);
 const lines=[
-"*REVENUE REPORT*",
+"📊 *REVENUE REPORT*",
+line,
+`🗓 ${d}`,
+`🏪 ${r.station||""}`,
 "",
-`Date: ${d}`,
-`Station: ${r.station||""}`,
+"🔋 *Swap Details*",
+`1️⃣ 1st Swap: ${s170} × ${amt(rates[170])} = ${amt(s170*rates[170])}`,
+`2️⃣ 2nd Swap: ${s90} × ${amt(rates[90])} = ${amt(s90*rates[90])}`,
+`3️⃣ 3rd Swap: ${s210} × ${amt(rates[210])} = ${amt(s210*rates[210])}`,
+`4️⃣ 4th Swap: ${s110} × ${amt(rates[110])} = ${amt(s110*rates[110])}`,
 "",
-`1st Swap: ${s170} x ${amt(rates[170])} = ${amt(s170*rates[170])}`,
-`2nd Swap: ${s90} x ${amt(rates[90])} = ${amt(s90*rates[90])}`,
-`3rd Swap: ${s210} x ${amt(rates[210])} = ${amt(s210*rates[210])}`,
-`4th Swap: ${s110} x ${amt(rates[110])} = ${amt(s110*rates[110])}`,
-`Penalty: ${amt(r.penalty)}`,
+`⚠️ Penalty: ${amt(r.penalty)}`,
+line,
+`💰 *TOTAL: ${amt(r.total??r.totalRevenue??0)}*`,
 "",
-`*TOTAL: ${amt(r.total??r.totalRevenue??0)}*`,
-"Status: Submitted"
+"⏳ Status: Submitted"
 ];
 return lines.join("\n");
 }
 
+/* ---------- Report view modal ---------- */
 function showReport(r){
 const root=$("modalRoot");root.className="";
 const rows=[
@@ -225,66 +295,6 @@ const rows=[
 root.innerHTML=`<div class="modalBack" id="modalBack"><section class="modal">
 <h2>Revenue Report</h2><div class="small">${esc(r.station)} · ${esc(formatDate(r.reportDate))}</div>
 <div style="text-align:center;margin:17px"><span class="pill">SUBMITTED</span></div>
-${rows.map(x=>`<div class="detail"><b>${x[0]}</b><span><span class="rate">${Number(x[1]||0)} × Rs.${Number(x[2]).toFixed(2)}</span><br><b>${money(Number(x[1]||0)*Number(x[2]))}</b></span></div>`).join("")}
+${rows.map(x=>`<div class="detail"><b>${x[0]}</b><span><span class="rate">${Number(x[1]||0)} × ${money(x[2])}</span><br><b>${money(Number(x[1]||0)*Number(x[2]))}</b></span></div>`).join("")}
 <div class="detail"><b>Penalty Collected</b><b>${money(r.penalty||0)}</b></div>
-<div class="grand row"><span>Total Collection</span><span>${money(r.total??r.totalRevenue??0)}</span></div>
-<div class="actions"><button id="doneModal" class="secondary">Done</button><button id="copyModal">Copy</button></div>
-<p id="copyStatus" class="small"></p></section></div>`;
-$("doneModal").onclick=()=>{root.className="hidden";root.innerHTML=""};
-$("modalBack").onclick=e=>{if(e.target.id==="modalBack"){$("doneModal").click()}};
-$("copyModal").onclick=async()=>{try{await navigator.clipboard.writeText(copyText(r));msg("copyStatus","Report copied. Paste it in WhatsApp or anywhere.","success")}catch(e){const ta=document.createElement("textarea");ta.value=copyText(r);document.body.appendChild(ta);ta.select();const ok=document.execCommand("copy");ta.remove();msg("copyStatus",ok?"Report copied.":"Copy failed. Please allow clipboard access.",ok?"success":"error")}};
-}
-async function loadHistory(){
-$("history").textContent="Loading reports...";
-try{
-if(!allReports.length)await fetchReports();
-let rows=[...allReports],d=$("filterDate").value,m=$("filterMonth").value,s=$("filterStation").value;
-if(d)rows=rows.filter(r=>r.reportDate===d);if(m)rows=rows.filter(r=>(r.reportDate||"").startsWith(m));if(s)rows=rows.filter(r=>r.station===s);
-$("history").innerHTML="";
-if(!rows.length){$("history").textContent="No reports found.";return}
-rows.forEach(r=>{
-const div=document.createElement("div");div.className="report";
-const title=document.createElement("b");title.textContent=(r.station||"")+" · "+(r.reportDate||"");
-const summary=document.createElement("div");summary.className="small";summary.textContent="Swaps: "+(r.swaps??0)+" | Total: "+money(r.total??r.totalRevenue??0);
-const actions=document.createElement("div");actions.className="actions";
-const view=document.createElement("button");view.textContent="View Report";view.className="secondary";view.onclick=()=>showReport(r);
-const edit=document.createElement("button");edit.textContent="Edit Report";edit.onclick=()=>loadForEdit(r);
-const del=document.createElement("button");del.textContent="Delete Report";del.className="danger";del.onclick=()=>deleteReport(r,del);
-actions.append(view,edit,del);div.append(title,summary,actions);$("history").append(div);
-});
-}catch(e){$("history").textContent="History failed: "+e.message}
-}
-$("historyBtn").onclick=loadHistory;
-$("clearFilters").onclick=()=>{$("filterDate").value="";$("filterMonth").value="";$("filterStation").value="";loadHistory()};
-async function deleteReport(r,button){
-const user=auth.currentUser;
-if(!user||user.uid!==adminUID){alert("Admin login required.");return}
-const label=(r.station||"Unknown station")+" · "+(r.reportDate||"No date");
-if(!confirm("Delete this report permanently?\n\n"+label+"\nTotal: "+money(r.total??r.totalRevenue??0)+"\n\nThis cannot be undone."))return;
-button.disabled=true;button.textContent="Deleting...";
-try{
-await deleteDoc(doc(db,"reports",r.id));
-if(editingId===r.id)clearForm();
-allReports=allReports.filter(x=>x.id!==r.id);
-await refreshDashboard();
-await loadHistory();
-msg("saveMessage","Report deleted successfully.","success");
-}catch(e){button.disabled=false;button.textContent="Delete Report";alert("Delete failed: "+e.message)}
-}
-function loadForEdit(r){
-editingId=r.id;$("city").value=r.city||"Chandigarh";$("station").value=r.station||"";$("date").value=r.reportDate||localDate();
-["s170","s90","s210","s110","penalty"].forEach(k=>$(k).value=r[k]??0);
-$("saveBtn").textContent="Update Daily Report";calc();msg("saveMessage","Editing report: "+r.id);window.scrollTo({top:0,behavior:"smooth"});
-}
-$("stationSummaryBtn").onclick=async()=>{
-try{if(!allReports.length)await fetchReports();const m=$("stationMonth").value;const rows=allReports.filter(r=>!m||(r.reportDate||"").startsWith(m));const map={};
-rows.forEach(r=>{const k=r.station||"Unknown";map[k]=(map[k]||0)+Number(r.total??r.totalRevenue??0)});
-const root=$("stationSummary");root.innerHTML="";
-const names=Object.keys(map).sort();if(!names.length){root.textContent="No reports found.";return}
-names.forEach(n=>{const line=document.createElement("div");line.className="row";const a=document.createElement("span");a.textContent=n;const b=document.createElement("b");b.textContent=money(map[n]);line.append(a,b);root.append(line)});
-}catch(e){msg("stationSummary","Summary failed: "+e.message,"error")}
-};
-$("date").value=localDate();$("filterMonth").value=localDate().slice(0,7);$("stationMonth").value=localDate().slice(0,7);calc();
-</script>
-</body>
-</html>
+<div
