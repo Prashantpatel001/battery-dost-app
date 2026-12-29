@@ -191,22 +191,26 @@ $("refreshDashboard").onclick=async()=>{try{await refreshDashboard()}catch(e){ms
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function formatDate(d){if(!d)return "";const x=new Date(d+"T12:00:00");return x.toLocaleDateString("en-US",{weekday:"short",day:"2-digit",month:"short",year:"numeric"})}
 
-// WhatsApp copy format: triple backtick ke andar text ko WhatsApp link nahi banata.
+// WhatsApp copy format.
+// Code block ke andar text clickable nahi banta, lekin ₹ ya "Rs." ke saath number
+// phir bhi link ban jata hai. Isliye is format me koi currency symbol nahi hai.
+// Amounts sirf plain numbers hain, aur header me "(All amounts in Rs)" likha hai.
 function copyText(r){
-const amount=n=>Number(n||0).toFixed(2).replace(/\.00$/,"");
+const amt=n=>Number(n||0).toFixed(2).replace(/\.00$/,"");
+const d=new Date(r.reportDate+"T12:00:00").toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});
 const s170=Number(r.s170||0),s90=Number(r.s90||0),s210=Number(r.s210||0),s110=Number(r.s110||0);
 const lines=[
-"📊 REVENUE REPORT",
-`Date    : ${formatDate(r.reportDate)}`,
-`Station : ${r.station||""}`,
+"REVENUE REPORT (All amounts in Rs)",
+`Date     : ${d}`,
+`Station  : ${r.station||""}`,
 "",
-`1st Swap : ${s170} x ₹${rates[170]} = ₹${amount(s170*rates[170])}`,
-`2nd Swap : ${s90} x ₹${rates[90]} = ₹${amount(s90*rates[90])}`,
-`3rd Swap : ${s210} x ₹${rates[210]} = ₹${amount(s210*rates[210])}`,
-`4th Swap : ${s110} x ₹${rates[110]} = ₹${amount(s110*rates[110])}`,
-`Penalty  : ₹${amount(r.penalty)}`,
-"---------------------",
-`TOTAL    : ₹${amount(r.total??r.totalRevenue??0)}`,
+`1st Swap : ${s170} x ${amt(rates[170])} = ${amt(s170*rates[170])}`,
+`2nd Swap : ${s90} x ${amt(rates[90])} = ${amt(s90*rates[90])}`,
+`3rd Swap : ${s210} x ${amt(rates[210])} = ${amt(s210*rates[210])}`,
+`4th Swap : ${s110} x ${amt(rates[110])} = ${amt(s110*rates[110])}`,
+`Penalty  : ${amt(r.penalty)}`,
+"-----------------------",
+`TOTAL    : ${amt(r.total??r.totalRevenue??0)}`,
 "Status   : Submitted"
 ];
 return "```\n"+lines.join("\n")+"\n```";
