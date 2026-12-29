@@ -191,17 +191,16 @@ $("refreshDashboard").onclick=async()=>{try{await refreshDashboard()}catch(e){ms
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function formatDate(d){if(!d)return "";const x=new Date(d+"T12:00:00");return x.toLocaleDateString("en-US",{weekday:"short",day:"2-digit",month:"short",year:"numeric"})}
 
-// WhatsApp auto-link fix:
-// Har digit ke baad Word Joiner (U+2060) lagaya jata hai, taaki WhatsApp
-// number ko phone/amount samajh kar underline/link na kare.
-// Currency ke liye "₹" use hota hai, "Rs." ya "rupees" nahi.
-const NO_LINK=d=>String(d).replace(/\d/g,c=>c+"\u2060");
+// WhatsApp auto-link fix (tested):
+// Har digit ke beech zero-width space (U+200B) lagta hai, taaki WhatsApp
+// number ko link/clickable na banaye. Example: 170 -> 1​7​0
+const splitDigits=s=>String(s).replace(/\d(?=\d)/g,c=>c+"\u200B");
 function copyText(r){
 const amount=n=>{
 const raw=Number(n||0).toFixed(2).replace(/\.00$/,"");
-return "₹"+NO_LINK(raw);
+return splitDigits(raw)+" rupees";
 };
-const count=n=>NO_LINK(Number(n||0));
+const count=n=>splitDigits(Number(n||0));
 const lines=["📊 Revenue Report","",
 `🗓 ${formatDate(r.reportDate)}`,
 `🏪 ${r.station||""}`,"",
