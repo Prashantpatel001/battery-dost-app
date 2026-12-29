@@ -114,7 +114,7 @@ button:disabled{opacity:.5}.full{width:100%}.hidden{display:none!important}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import {getFirestore,collection,doc,setDoc,getDoc,getDocs,query,orderBy,limit,serverTimestamp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import {getFirestore,collection,doc,setDoc,getDoc,getDocs,query,orderBy,limit,serverTimestamp,deleteDoc} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig={
 apiKey:"AIzaSyB2W-nMucvRbye4fekcRldUiPahvKvF_Fs",
@@ -239,12 +239,28 @@ const summary=document.createElement("div");summary.className="small";summary.te
 const actions=document.createElement("div");actions.className="actions";
 const view=document.createElement("button");view.textContent="View Report";view.className="secondary";view.onclick=()=>showReport(r);
 const edit=document.createElement("button");edit.textContent="Edit Report";edit.onclick=()=>loadForEdit(r);
-actions.append(view,edit);div.append(title,summary,actions);$("history").append(div);
+const del=document.createElement("button");del.textContent="Delete Report";del.className="danger";del.onclick=()=>deleteReport(r,del);
+actions.append(view,edit,del);div.append(title,summary,actions);$("history").append(div);
 });
 }catch(e){$("history").textContent="History failed: "+e.message}
 }
 $("historyBtn").onclick=loadHistory;
 $("clearFilters").onclick=()=>{$("filterDate").value="";$("filterMonth").value="";$("filterStation").value="";loadHistory()};
+async function deleteReport(r,button){
+const user=auth.currentUser;
+if(!user||user.uid!==adminUID){alert("Admin login required.");return}
+const label=(r.station||"Unknown station")+" · "+(r.reportDate||"No date");
+if(!confirm("Delete this report permanently?\n\n"+label+"\nTotal: "+money(r.total??r.totalRevenue??0)+"\n\nThis cannot be undone."))return;
+button.disabled=true;button.textContent="Deleting...";
+try{
+await deleteDoc(doc(db,"reports",r.id));
+if(editingId===r.id)clearForm();
+allReports=allReports.filter(x=>x.id!==r.id);
+await refreshDashboard();
+await loadHistory();
+msg("saveMessage","Report deleted successfully.","success");
+}catch(e){button.disabled=false;button.textContent="Delete Report";alert("Delete failed: "+e.message)}
+}
 function loadForEdit(r){
 editingId=r.id;$("city").value=r.city||"Chandigarh";$("station").value=r.station||"";$("date").value=r.reportDate||localDate();
 ["s170","s90","s210","s110","penalty"].forEach(k=>$(k).value=r[k]??0);
@@ -262,7 +278,4 @@ $("backupBtn").onclick=async()=>{
 try{await fetchReports();const payload={project:"battery-dost-reports",exportedAt:new Date().toISOString(),reports:allReports};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="battery-dost-backup-"+localDate()+".json";a.click();URL.revokeObjectURL(url);msg("backupMessage","Backup downloaded.","success")}
 catch(e){msg("backupMessage","Backup failed: "+e.message,"error")}
 };
-$("date").value=localDate();$("filterMonth").value=localDate().slice(0,7);$("stationMonth").value=localDate().slice(0,7);calc();
-</script>
-</body>
-</html>
+$("date").value=localDate();$("filterMonth").value=localDate().slice(0,7);$("stationMonth").value=localDate
