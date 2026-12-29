@@ -191,8 +191,13 @@ $("refreshDashboard").onclick=async()=>{try{await refreshDashboard()}catch(e){ms
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function formatDate(d){if(!d)return "";const x=new Date(d+"T12:00:00");return x.toLocaleDateString("en-US",{weekday:"short",day:"2-digit",month:"short",year:"numeric"})}
 function copyText(r){
-const rs="Rs.\u200B";
-const amount=n=>rs+Number(n||0).toFixed(2).replace(/\.00$/,"" );
+// Break the number itself with an invisible character. WhatsApp then
+// displays the amount normally but should not recognise it as a payment amount.
+const amount=n=>{
+  const value=Number(n||0).toFixed(2).replace(/\.00$/,"" );
+  const safe=value.replace(/^(\d)(?=\d)/,"$1\u200B");
+  return "Rs."+safe;
+};
 const lines=["📊 Revenue Report","",`🗓 ${formatDate(r.reportDate)}`,`🏪 ${r.station||""}`,"",
 `1st Swap Count: ${Number(r.s170||0)} × ${amount(rates[170])} = ${amount(Number(r.s170||0)*rates[170])}`,
 `2nd Swap Count: ${Number(r.s90||0)} × ${amount(rates[90])} = ${amount(Number(r.s90||0)*rates[90])}`,
