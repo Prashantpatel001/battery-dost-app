@@ -190,24 +190,30 @@ $("todayRevenue").textContent=money(t.revenue);$("todaySwaps").textContent=t.swa
 $("refreshDashboard").onclick=async()=>{try{await refreshDashboard()}catch(e){msg("saveMessage","Dashboard failed: "+e.message,"error")}};
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function formatDate(d){if(!d)return "";const x=new Date(d+"T12:00:00");return x.toLocaleDateString("en-US",{weekday:"short",day:"2-digit",month:"short",year:"numeric"})}
+
+// WhatsApp auto-link fix:
+// Har digit ke baad Word Joiner (U+2060) lagaya jata hai, taaki WhatsApp
+// number ko phone/amount samajh kar underline/link na kare.
+// Currency ke liye "₹" use hota hai, "Rs." ya "rupees" nahi.
+const NO_LINK=d=>String(d).replace(/\d/g,c=>c+"\u2060");
 function copyText(r){
-// Break WhatsApp's automatic number detection only inside amount values.
 const amount=n=>{
-  const raw=Number(n||0).toFixed(2).replace(/\.00$/,'');
-  const protectedNumber=raw.replace(/\d/g, (digit, index)=>digit + (index < raw.length-1 && /\d/.test(raw[index+1]) ? '\u200B' : ''));
-  return protectedNumber + ' rupees';
+const raw=Number(n||0).toFixed(2).replace(/\.00$/,"");
+return "₹"+NO_LINK(raw);
 };
+const count=n=>NO_LINK(Number(n||0));
 const lines=["📊 Revenue Report","",
 `🗓 ${formatDate(r.reportDate)}`,
 `🏪 ${r.station||""}`,"",
-`1st Swap Count: ${Number(r.s170||0)} × ${amount(rates[170])} = ${amount(Number(r.s170||0)*rates[170])}`,
-`2nd Swap Count: ${Number(r.s90||0)} × ${amount(rates[90])} = ${amount(Number(r.s90||0)*rates[90])}`,
-`3rd Swap Count: ${Number(r.s210||0)} × ${amount(rates[210])} = ${amount(Number(r.s210||0)*rates[210])}`,
-`4th Swap Count: ${Number(r.s110||0)} × ${amount(rates[110])} = ${amount(Number(r.s110||0)*rates[110])}`,
+`1st Swap Count: ${count(r.s170)} × ${amount(rates[170])} = ${amount(Number(r.s170||0)*rates[170])}`,
+`2nd Swap Count: ${count(r.s90)} × ${amount(rates[90])} = ${amount(Number(r.s90||0)*rates[90])}`,
+`3rd Swap Count: ${count(r.s210)} × ${amount(rates[210])} = ${amount(Number(r.s210||0)*rates[210])}`,
+`4th Swap Count: ${count(r.s110)} × ${amount(rates[110])} = ${amount(Number(r.s110||0)*rates[110])}`,
 `Penalty Collected: ${amount(r.penalty)}`,"───────",
 `Total Collection: ${amount(r.total??r.totalRevenue??0)}`,"","⏳ Submitted"];
 return lines.join("\n");
 }
+
 function showReport(r){
 const root=$("modalRoot");root.className="";
 const rows=[
