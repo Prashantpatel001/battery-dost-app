@@ -121,13 +121,13 @@ hr{border:0;border-top:1px solid var(--line)}
 </main>
 
 <div id="modalRoot" class="hidden"></div>
+<div class="small" style="text-align:center;margin:20px 0">v3</div>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut,EmailAuthProvider,reauthenticateWithCredential,updatePassword} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import {getFirestore,collection,doc,setDoc,getDoc,getDocs,query,orderBy,limit,serverTimestamp,deleteDoc} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-/* Koi bhi script error login box ke neeche lal text me dikhega */
 window.addEventListener("error",e=>{const p=document.getElementById("loginMessage");if(p){p.textContent="Script error: "+e.message;p.className="small error"}});
 
 const firebaseConfig={
@@ -150,7 +150,7 @@ let stations=[];
 let allReports=[];
 let editingId=null;
 
-/* ---------- Language and theme (saved in this browser) ---------- */
+/* ---------- Language and theme ---------- */
 const TEXT={
 en:{subtitle:"DAILY REVENUE REPORT",loginTitle:"Admin Login",username:"Username",password:"Password",login:"Login",usernamePh:"Enter username",passwordPh:"Enter password",
 dashboard:"Dashboard",todayRevenue:"Today's Revenue",todaySwaps:"Today's Swaps",monthRevenue:"This Month Revenue",monthSwaps:"This Month Swaps",refresh:"Refresh Dashboard",
@@ -231,19 +231,20 @@ if(stations.includes(old))$("station").value=old;
 }
 
 /* ---------- Login / logout ---------- */
-$("loginBtn").onclick=async()=>{
+$("loginBtn").addEventListener("click",async()=>{
 const u=$("username").value.trim().toLowerCase(),p=$("password").value;
 if(!u||!p){msg("loginMessage","Enter username and password.","error");return}
 $("loginBtn").disabled=true;
+msg("loginMessage","Logging in...");
 try{
 await signInWithEmailAndPassword(auth,u+"@battery-dost-reports.firebaseapp.com",p);
 msg("loginMessage","");
 }catch(e){
-msg("loginMessage","Login failed: "+e.message,"error");
+msg("loginMessage","Login failed: "+(e.code||"")+" "+e.message,"error");
 }finally{
 $("loginBtn").disabled=false;
 }
-};
+});
 
 onAuthStateChanged(auth,async user=>{
 if(!user){
@@ -272,10 +273,10 @@ msg("loginMessage","App loading failed: "+e.message,"error");
 await signOut(auth);
 }
 });
-$("logoutBtn").onclick=()=>signOut(auth);
+$("logoutBtn").addEventListener("click",()=>signOut(auth));
 
 /* ---------- Save ---------- */
-$("saveBtn").onclick=async()=>{
+$("saveBtn").addEventListener("click",async()=>{
 const user=auth.currentUser,city=$("city").value,station=$("station").value,date=$("date").value;
 if(!user||user.uid!==adminUID){msg("saveMessage","Admin login required.","error");return}
 if(!station||!date){msg("saveMessage","Select station and date.","error");return}
@@ -306,7 +307,7 @@ msg("saveMessage","Save failed: "+e.message,"error");
 }finally{
 $("saveBtn").disabled=false;
 }
-};
+});
 
 /* ---------- Data ---------- */
 async function fetchReports(){
@@ -332,13 +333,11 @@ $("todaySwaps").textContent=todayTotals.swaps;
 $("monthRevenue").textContent=money(monthTotals.revenue);
 $("monthSwaps").textContent=monthTotals.swaps;
 }
-$("refreshDashboard").onclick=async()=>{
+$("refreshDashboard").addEventListener("click",async()=>{
 try{await refreshDashboard()}catch(e){msg("saveMessage","Dashboard failed: "+e.message,"error")}
-};
+});
 
-/* ---------- WhatsApp copy format ----------
-   Koi currency symbol nahi (₹ / Rs. / rupees), kyunki usse WhatsApp number ko link banata hai.
-   *text* WhatsApp me bold banta hai. Emoji se look aata hai. */
+/* ---------- WhatsApp copy format (no currency symbol, so no link) ---------- */
 function copyText(r){
 const amt=n=>Number(n||0).toFixed(2).replace(/\.00$/,"");
 const d=new Date(r.reportDate+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"2-digit",month:"short",year:"numeric"});
@@ -372,4 +371,4 @@ const rows=[
 ["1st Swap Count",r.s170,rates[170]],["2nd Swap Count",r.s90,rates[90]],
 ["3rd Swap Count",r.s210,rates[210]],["4th Swap Count",r.s110,rates[110]]
 ];
-root.innerHTML=`<div class="moda
+root.innerHTML=`<div class="modalBack" id="modalBack">
