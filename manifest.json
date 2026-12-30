@@ -1,0 +1,16 @@
+{
+  "name": "Battery Dost Revenue Report",
+  "short_name": "Battery Dost",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d1512",
+  "theme_color": "#0d1512",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%230d1512'/%3E%3Crect x='96' y='150' width='280' height='190' rx='28' fill='none' stroke='%2335d878' stroke-width='28'/%3E%3Crect x='376' y='205' width='36' height='80' rx='8' fill='%2335d878'/%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
