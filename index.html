@@ -541,5 +541,13 @@ $("filterMonth").value=localDate().slice(0,7);
 $("stationMonth").value=localDate().slice(0,7);
 calc();
 </script>
+   <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .catch(error => console.error("Service Worker error:", error));
+  });
+}
+   </script>
 </body>
 </html>
