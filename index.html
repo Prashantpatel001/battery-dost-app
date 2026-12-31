@@ -43,7 +43,7 @@ body.light .pill{color:#14703f;border-color:#14703f}
 .grand{background:var(--card2);border-radius:10px;padding:14px;font-weight:bold}
 hr{border:0;border-top:1px solid var(--line)}
 
-/* NEW: swap counter (− [count] +) */
+/* swap counter (− [count] +) */
 .counter{display:flex;align-items:center;gap:8px;margin-top:4px}
 .counter input{flex:1;text-align:center;font-size:18px;font-weight:bold;min-width:0}
 .counter button{margin-top:0;width:56px;height:48px;padding:0;font-size:24px;line-height:1;flex:0 0 56px}
@@ -234,16 +234,46 @@ $("penaltyShow").textContent=money(v.penalty);
 $("total").textContent=money(total);
 return {swaps,collection,penalty:v.penalty,total,s170:v.s170,s90:v.s90,s210:v.s210,s110:v.s110};
 }
-["s170","s90","s210","s110","penalty"].forEach(k=>$(k).addEventListener("input",calc));
 
-/* NEW: +/− buttons for the four swap counters only (penalty has none).
+/* ---------- Draft (auto-save in this phone's browser, until Save is pressed) ----------
+   Ye Firebase mein save nahi hota. Sirf browser mein rahta hai taaki app background
+   se wapas aane par values na jayein. Save Daily Report ya delete ke baad clear hota hai. */
+const DRAFT_KEY="bd_draft";
+function saveDraft(){
+if(editingId)return;
+try{
+localStorage.setItem(DRAFT_KEY,JSON.stringify({
+city:$("city").value,station:$("station").value,date:$("date").value,
+s170:$("s170").value,s90:$("s90").value,s210:$("s210").value,s110:$("s110").value,penalty:$("penalty").value
+}));
+}catch(e){}
+}
+function restoreDraft(){
+try{
+const raw=localStorage.getItem(DRAFT_KEY);
+if(!raw)return;
+const d=JSON.parse(raw);
+if(d.date)$("date").value=d.date;
+if(d.station&&stations.includes(d.station))$("station").value=d.station;
+["s170","s90","s210","s110","penalty"].forEach(k=>{if(d[k]!==undefined&&d[k]!=="")$(k).value=d[k]});
+calc();
+}catch(e){}
+}
+function clearDraft(){try{localStorage.removeItem(DRAFT_KEY)}catch(e){}}
+
+["s170","s90","s210","s110","penalty"].forEach(k=>$(k).addEventListener("input",()=>{calc();saveDraft()}));
+$("station").addEventListener("change",saveDraft);
+$("date").addEventListener("change",saveDraft);
+
+/* +/− buttons for the four swap counters only (penalty has none).
    Each press changes the count by exactly 1, never goes below 0,
-   and then recalculates everything. */
+   and then recalculates everything and saves the draft. */
 function stepSwap(key,delta){
 const cur=Number($(key).value);
 const base=Number.isFinite(cur)&&cur>=0?Math.floor(cur):0;
 $(key).value=Math.max(0,base+delta);
 calc();
+saveDraft();
 }
 document.querySelectorAll("[data-plus]").forEach(btn=>{
 btn.addEventListener("click",()=>stepSwap(btn.dataset.plus,1));
@@ -256,6 +286,7 @@ function clearForm(){
 editingId=null;$("station").value="";$("date").value=localDate();
 ["s170","s90","s210","s110","penalty"].forEach(k=>$(k).value=0);
 $("saveBtn").textContent=tr("save");calc();
+clearDraft();
 }
 
 /* ---------- Firebase data loaders ---------- */
@@ -313,6 +344,7 @@ $("userInfo").textContent="Logged in as prashant01";
 $("date").value=localDate();
 $("filterMonth").value=localDate().slice(0,7);
 $("stationMonth").value=localDate().slice(0,7);
+if(!editingId)restoreDraft();
 calc();
 await refreshDashboard();
 }catch(e){
