@@ -42,6 +42,13 @@ body.light .pill{color:#14703f;border-color:#14703f}
 .detail .rate{color:var(--muted);font-size:12px;text-align:right}
 .grand{background:var(--card2);border-radius:10px;padding:14px;font-weight:bold}
 hr{border:0;border-top:1px solid var(--line)}
+
+/* NEW: swap counter (− [count] +) */
+.counter{display:flex;align-items:center;gap:8px;margin-top:4px}
+.counter input{flex:1;text-align:center;font-size:18px;font-weight:bold;min-width:0}
+.counter button{margin-top:0;width:56px;height:48px;padding:0;font-size:24px;line-height:1;flex:0 0 56px}
+.counter button:active{opacity:.7}
+
 @media(min-width:700px){body{max-width:760px;margin:auto}.grid{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
@@ -86,10 +93,34 @@ hr{border:0;border-top:1px solid var(--line)}
 
 <div class="card">
 <h3 data-i18n="swapDetails">Swap Details</h3>
-<label>₹170 Swaps</label><input type="number" id="s170" min="0" step="1" value="0">
-<label>₹90 Swaps</label><input type="number" id="s90" min="0" step="1" value="0">
-<label>₹210 Swaps</label><input type="number" id="s210" min="0" step="1" value="0">
-<label>₹110 Swaps</label><input type="number" id="s110" min="0" step="1" value="0">
+<label>₹170 Swaps</label>
+<div class="counter">
+<button type="button" class="secondary" data-minus="s170" aria-label="Decrease ₹170 swaps">−</button>
+<input type="number" id="s170" min="0" step="1" value="0" inputmode="numeric">
+<button type="button" data-plus="s170" aria-label="Increase ₹170 swaps">+</button>
+</div>
+
+<label>₹90 Swaps</label>
+<div class="counter">
+<button type="button" class="secondary" data-minus="s90" aria-label="Decrease ₹90 swaps">−</button>
+<input type="number" id="s90" min="0" step="1" value="0" inputmode="numeric">
+<button type="button" data-plus="s90" aria-label="Increase ₹90 swaps">+</button>
+</div>
+
+<label>₹210 Swaps</label>
+<div class="counter">
+<button type="button" class="secondary" data-minus="s210" aria-label="Decrease ₹210 swaps">−</button>
+<input type="number" id="s210" min="0" step="1" value="0" inputmode="numeric">
+<button type="button" data-plus="s210" aria-label="Increase ₹210 swaps">+</button>
+</div>
+
+<label>₹110 Swaps</label>
+<div class="counter">
+<button type="button" class="secondary" data-minus="s110" aria-label="Decrease ₹110 swaps">−</button>
+<input type="number" id="s110" min="0" step="1" value="0" inputmode="numeric">
+<button type="button" data-plus="s110" aria-label="Increase ₹110 swaps">+</button>
+</div>
+
 <label data-i18n="penaltyAmt">Penalty Amount (₹)</label><input type="number" id="penalty" min="0" step="0.01" value="0">
 </div>
 
@@ -204,6 +235,22 @@ $("total").textContent=money(total);
 return {swaps,collection,penalty:v.penalty,total,s170:v.s170,s90:v.s90,s210:v.s210,s110:v.s110};
 }
 ["s170","s90","s210","s110","penalty"].forEach(k=>$(k).addEventListener("input",calc));
+
+/* NEW: +/− buttons for the four swap counters only (penalty has none).
+   Each press changes the count by exactly 1, never goes below 0,
+   and then recalculates everything. */
+function stepSwap(key,delta){
+const cur=Number($(key).value);
+const base=Number.isFinite(cur)&&cur>=0?Math.floor(cur):0;
+$(key).value=Math.max(0,base+delta);
+calc();
+}
+document.querySelectorAll("[data-plus]").forEach(btn=>{
+btn.addEventListener("click",()=>stepSwap(btn.dataset.plus,1));
+});
+document.querySelectorAll("[data-minus]").forEach(btn=>{
+btn.addEventListener("click",()=>stepSwap(btn.dataset.minus,-1));
+});
 
 function clearForm(){
 editingId=null;$("station").value="";$("date").value=localDate();
